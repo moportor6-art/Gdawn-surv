@@ -1,0 +1,5 @@
+*.arc
+*.arz
+raw/
+extracted/
+__pycache__/
