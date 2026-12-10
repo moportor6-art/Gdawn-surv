@@ -130,3 +130,32 @@ if __name__ == '__main__':
     man['floors'] = bake_floors(os.path.join(out, 'floors'))
     json.dump(man, open(mpath, 'w'), indent=1)
     print('done')
+
+
+PROPS = {'barrel': 'items/chests/breakables/barrel_wood01.msh',
+         'barrel_slim': 'items/chests/breakables/barrel_woodslim01.msh',
+         'crate': 'items/chests/breakables/crate_basic01.msh',
+         'jug': 'items/chests/breakables/jugs_ceramiclargea01.msh',
+         'bonepile': 'items/chests/breakables/chest_bonepile01a.msh'}
+
+
+def bake_props(R, out):
+    os.makedirs(out, exist_ok=True); res = {}
+    oscale = PPU * SS * 2.0 / RSIZE; center = (0, 1.2, 0)
+    cp, sp = math.cos(math.radians(PITCH)), math.sin(math.radians(PITCH))
+    oy_ndc = (cp * (0 - center[1])) * oscale
+    gx, gy = RSIZE / 2, RSIZE / 2 * (1 - oy_ndc)
+    for name, path in PROPS.items():
+        m = G.Mesh(A.get(path)); parts = []
+        for (mat, st, cnt, sv, pal) in m.sections:
+            t = m.mats[mat][1].get('baseTexture') if mat < len(m.mats) else None
+            if t: parts.append((m.pos, m.nrm, m.uv, m.idx[st:st + cnt], tex(t), (1, 1, 1)))
+        im = R.render(parts, 25.0, pitch=PITCH, scale=oscale, center=center)
+        b = im.getchannel('A').getbbox()
+        half = max(gx - b[0], b[2] - gx) + 2
+        x0, x1, y0, y1 = int(gx - half), int(gx + half), int(b[1]) - 2, int(max(b[3], gy)) + 2
+        cw, chh = (x1 - x0) // SS, (y1 - y0) // SS
+        im.crop((x0, y0, x1, y1)).resize((cw, chh), Image.LANCZOS).save(os.path.join(out, name + '.webp'), 'WEBP', quality=90)
+        res[name] = {'file': name + '.webp', 'cell': [cw, chh], 'anchor': [round((gx - x0) / SS, 1), round((gy - y0) / SS, 1)]}
+        print(' prop', name, cw, chh)
+    return res

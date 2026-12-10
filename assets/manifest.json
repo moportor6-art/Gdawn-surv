@@ -224,5 +224,62 @@
   "floor_leaflittermaplebrown01.webp",
   "floor_dirtcrackedweeds01.webp"
  ],
- "dirs": "row d = facing yaw d*45deg; yaw 0 = towards camera (screen down), 90 = screen right"
+ "dirs": "row d = facing yaw d*45deg; yaw 0 = towards camera (screen down), 90 = screen right",
+ "props": {
+  "barrel": {
+   "file": "barrel.webp",
+   "cell": [
+    46,
+    70
+   ],
+   "anchor": [
+    23.0,
+    54.4
+   ]
+  },
+  "barrel_slim": {
+   "file": "barrel_slim.webp",
+   "cell": [
+    29,
+    58
+   ],
+   "anchor": [
+    14.5,
+    48.4
+   ]
+  },
+  "crate": {
+   "file": "crate.webp",
+   "cell": [
+    47,
+    57
+   ],
+   "anchor": [
+    23.5,
+    39.4
+   ]
+  },
+  "jug": {
+   "file": "jug.webp",
+   "cell": [
+    34,
+    51
+   ],
+   "anchor": [
+    17.0,
+    40.4
+   ]
+  },
+  "bonepile": {
+   "file": "bonepile.webp",
+   "cell": [
+    85,
+    84
+   ],
+   "anchor": [
+    42.5,
+    42.4
+   ]
+  }
+ }
 }

@@ -36,7 +36,7 @@ Se descartó Godot por los problemas de proyectos anteriores. La base JS es la m
 
 ---
 
-## 🧪 v0.1 — Prueba de recursos ✅ (lista para probar)
+## 🧪 v0.1 — Prueba de recursos ✅
 **Objetivo:** confirmar que los gráficos de Grim Dawn se ven bien en 2D antes de programar el juego.
 - [x] Lector de `.anm` + skinning (rotación = bind·conj(q), traslación = bind + delta, sin root motion)
 - [x] Render de sprites en 8 direcciones, cámara a 50° como el juego original (`tools/bake.py`)
@@ -45,23 +45,30 @@ Se descartó Godot por los problemas de proyectos anteriores. La base JS es la m
 - [x] 6 texturas de piso del Acto 1
 - [x] **Visor web de sprites** (`index.html`, pestaña Visor)
 - [x] Prueba de movimiento con joystick y hasta 300 enemigos persiguiendo (pestaña Movimiento)
-- [ ] **Pendiente de tu revisión:** que la animación de correr se vea bien en las 8 direcciones (el fallo que tuvo Warcraft 3)
+- [x] Revisado: el personaje y su animación de correr se ven bien
 
-## 🧪 v0.2 — Prueba jugable (PRIORIDAD MÁXIMA)
-**Objetivo:** primer survivor jugable, un mapa chico de 5 minutos.
-- [ ] Movimiento con joystick táctil, teclado y mouse.
-- [ ] Auto-ataque del Soldier, oleadas crecientes y spawn alrededor de la cámara.
-- [ ] Orbes de XP, subida de nivel y elección de 1 de 3 mejoras.
-- [ ] Vida, muerte, pantalla de resultados y reinicio.
-- [ ] Cámara ajustable con zoom.
-- [ ] Contador de FPS y prueba de estrés con 300 o más enemigos en pantalla.
-- [ ] Sin tope de 60 FPS en móvil.
+## 🧪 v0.2 — Prueba jugable ✅ (lista para probar)
+**Objetivo:** primer survivor jugable, mapa de 5 minutos.
+- [x] Joystick flotante (toca en cualquier parte), teclado WASD/flechas
+- [x] Auto-ataque de espada en arco hacia el enemigo más cercano
+- [x] **6 habilidades del Soldado** con 6 niveles cada una: Ataque de espada, Golpe de Fuego, Onda de Fuerza, Barrera de Hojas, Blitz, Grito de Guerra
+- [x] **8 pasivas** con 5 niveles: Acondicionamiento Militar, Voluntad de Menhir, Veteranía, Mando de Campo, Soldado Condecorado, Marcha Forzada, Instinto de Rover, Sangre de Chthon
+- [x] Oleadas crecientes + horda que te rodea cada minuto; enemigos nuevos por tiempo (esqueletos al minuto 1, rifthounds al 2)
+- [x] **Héroes (élites)** dorados con más vida, más daño y botín
+- [x] **Jefe** al 4:30: Rifthound Alfa — Señor de la Grieta, con barra de vida
+- [x] Orbes de XP (azul, verde y rojo según su valor), pociones de vida, imán y oro
+- [x] Subida de nivel: elegir 1 de 3 mejoras
+- [x] Barriles, cajas y jarrones rompibles (adelantado de la v0.3)
+- [x] Números de daño, críticos, destello al golpear, temblor de cámara, viñeta
+- [x] Vida, muerte, victoria, modo sin fin tras derrotar al jefe, tabla de daño por habilidad, mejor tiempo guardado
+- [x] Pausa con zoom ajustable, FPS y números de daño activables
+- [x] Sin tope de FPS (usa la frecuencia de la pantalla)
 
 ## 🧪 v0.3 — Prueba de escenario
 **Objetivo:** que el mapa se sienta Grim Dawn y no un fondo plano.
 - [ ] Terreno con mezcla de texturas reales (Terrain Textures).
 - [ ] Props de Level Art (árboles, rocas, ruinas, cercas) como sprites con profundidad.
-- [ ] Barriles y cajas rompibles que sueltan oro y pociones.
+- [x] Barriles y cajas rompibles que sueltan oro y pociones (hecho en la v0.2).
 - [ ] Iluminación simple de atmósfera oscura (viñeta, luz del jugador).
 - [ ] Mapa: alrededores de Devil's Crossing.
 - [ ] Optimización: atlas de sprites, culling y carga progresiva.
