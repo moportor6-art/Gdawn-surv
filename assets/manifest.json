@@ -1,0 +1,228 @@
+{
+ "chars": {
+  "hero_soldier": {
+   "cell": [
+    170,
+    178
+   ],
+   "anchor": [
+    85.0,
+    113.4
+   ],
+   "scale": 1.0,
+   "anims": {
+    "idle": {
+     "file": "hero_soldier_idle.webp",
+     "frames": 11,
+     "fps": 5.0,
+     "loop": true
+    },
+    "run": {
+     "file": "hero_soldier_run.webp",
+     "frames": 9,
+     "fps": 10.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "hero_soldier_attack.webp",
+     "frames": 10,
+     "fps": 15.0,
+     "loop": false
+    },
+    "hit": {
+     "file": "hero_soldier_hit.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "death": {
+     "file": "hero_soldier_death.webp",
+     "frames": 13,
+     "fps": 3.75,
+     "loop": false
+    }
+   }
+  },
+  "zombie": {
+   "cell": [
+    197,
+    159
+   ],
+   "anchor": [
+    98.5,
+    109.8
+   ],
+   "scale": 0.95,
+   "anims": {
+    "idle": {
+     "file": "zombie_idle.webp",
+     "frames": 12,
+     "fps": 3.75,
+     "loop": true
+    },
+    "run": {
+     "file": "zombie_run.webp",
+     "frames": 11,
+     "fps": 5.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "zombie_attack.webp",
+     "frames": 10,
+     "fps": 6.0,
+     "loop": false
+    },
+    "hit": {
+     "file": "zombie_hit.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "death": {
+     "file": "zombie_death.webp",
+     "frames": 11,
+     "fps": 10.0,
+     "loop": false
+    }
+   }
+  },
+  "skeleton": {
+   "cell": [
+    158,
+    130
+   ],
+   "anchor": [
+    79.0,
+    97.8
+   ],
+   "scale": 0.95,
+   "anims": {
+    "idle": {
+     "file": "skeleton_idle.webp",
+     "frames": 12,
+     "fps": 3.33,
+     "loop": true
+    },
+    "run": {
+     "file": "skeleton_run.webp",
+     "frames": 11,
+     "fps": 10.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "skeleton_attack.webp",
+     "frames": 11,
+     "fps": 7.5,
+     "loop": false
+    },
+    "hit": {
+     "file": "skeleton_hit.webp",
+     "frames": 8,
+     "fps": 15.0,
+     "loop": false
+    },
+    "death": {
+     "file": "skeleton_death.webp",
+     "frames": 11,
+     "fps": 5.0,
+     "loop": false
+    }
+   }
+  },
+  "bonerat": {
+   "cell": [
+    120,
+    118
+   ],
+   "anchor": [
+    60.0,
+    62.0
+   ],
+   "scale": 0.42,
+   "anims": {
+    "idle": {
+     "file": "bonerat_idle.webp",
+     "frames": 12,
+     "fps": 4.29,
+     "loop": true
+    },
+    "run": {
+     "file": "bonerat_run.webp",
+     "frames": 9,
+     "fps": 15.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "bonerat_attack.webp",
+     "frames": 12,
+     "fps": 10.0,
+     "loop": false
+    },
+    "hit": {
+     "file": "bonerat_hit.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "death": {
+     "file": "bonerat_death.webp",
+     "frames": 11,
+     "fps": 10.0,
+     "loop": false
+    }
+   }
+  },
+  "rifthound": {
+   "cell": [
+    206,
+    162
+   ],
+   "anchor": [
+    103.0,
+    89.9
+   ],
+   "scale": 0.5,
+   "anims": {
+    "idle": {
+     "file": "rifthound_idle.webp",
+     "frames": 11,
+     "fps": 7.5,
+     "loop": true
+    },
+    "run": {
+     "file": "rifthound_run.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "rifthound_attack.webp",
+     "frames": 12,
+     "fps": 10.0,
+     "loop": false
+    },
+    "hit": {
+     "file": "rifthound_hit.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "death": {
+     "file": "rifthound_death.webp",
+     "frames": 12,
+     "fps": 15.0,
+     "loop": false
+    }
+   }
+  }
+ },
+ "floors": [
+  "floor_forestdirtdebris01.webp",
+  "floor_dirtmossy01.webp",
+  "floor_dirtgravelybrown01.webp",
+  "floor_soilforestroots01.webp",
+  "floor_leaflittermaplebrown01.webp",
+  "floor_dirtcrackedweeds01.webp"
+ ],
+ "dirs": "row d = facing yaw d*45deg; yaw 0 = towards camera (screen down), 90 = screen right"
+}

@@ -17,7 +17,7 @@ Se descartó Godot por los problemas de proyectos anteriores. La base JS es la m
 | `.arc` (v3, LZ4) | Contenedor de recursos | ✅ Extractor propio (`tools/gdarc.py`) |
 | `.tex` | Texturas (DDS con mips invertidos) | ✅ Conversión a PNG (`tools/gdfmt.py`) |
 | `.msh` | Modelos 3D: vértices, UV, huesos, material | ✅ Lectura de geometría y textura |
-| `.anm` | Animaciones esqueléticas | ⏳ Pendiente |
+| `.anm` | Animaciones esqueléticas | ✅ Descifrado + skinning (`tools/gdrender.py`) |
 | `.arz` | Base de datos (stats, ítems, skills) | ⏳ Pendiente |
 
 ### Recursos recibidos
@@ -36,15 +36,16 @@ Se descartó Godot por los problemas de proyectos anteriores. La base JS es la m
 
 ---
 
-## 🧪 v0.1 — Prueba de recursos (PRIORIDAD MÁXIMA)
+## 🧪 v0.1 — Prueba de recursos ✅ (lista para probar)
 **Objetivo:** confirmar que los gráficos de Grim Dawn se ven bien en 2D antes de programar el juego.
-- [ ] Lector de `.anm` y aplicación de huesos al modelo (skinning).
-- [ ] Render de sprites en 8 direcciones, con vista isométrica como la del juego original.
-- [ ] Héroe (Soldier) con espada y escudo de Items.arc: idle, run, attack, gethit y death.
-- [ ] Tres enemigos del Acto 1: zombie, esqueleto y rata (o rifthound).
-- [ ] 2 o 3 texturas de piso del Acto 1.
-- [ ] **Visor web de sprites:** página para revisar cada animación y dirección desde el teléfono.
-- [ ] Prueba de movimiento: que la animación de walk/run NO falle (el problema de Warcraft 3).
+- [x] Lector de `.anm` + skinning (rotación = bind·conj(q), traslación = bind + delta, sin root motion)
+- [x] Render de sprites en 8 direcciones, cámara a 50° como el juego original (`tools/bake.py`)
+- [x] Héroe (Soldier) con espada y escudo de Items.arc: idle, correr, atacar, golpeado, muerte
+- [x] Enemigos Acto 1: zombie, esqueleto, rata de hueso + rifthound (extra)
+- [x] 6 texturas de piso del Acto 1
+- [x] **Visor web de sprites** (`index.html`, pestaña Visor)
+- [x] Prueba de movimiento con joystick y hasta 300 enemigos persiguiendo (pestaña Movimiento)
+- [ ] **Pendiente de tu revisión:** que la animación de correr se vea bien en las 8 direcciones (el fallo que tuvo Warcraft 3)
 
 ## 🧪 v0.2 — Prueba jugable (PRIORIDAD MÁXIMA)
 **Objetivo:** primer survivor jugable, un mapa chico de 5 minutos.

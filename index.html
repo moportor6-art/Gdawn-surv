@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Grim Dawn Survivor — v0.1 Prueba de recursos</title>
+<style>
+  :root { --bg:#14110d; --panel:#221d16; --line:#4a3d2a; --gold:#d8b46a; --txt:#e9dfcc; --dim:#9c8f78; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:14px/1.35 Georgia, "Times New Roman", serif; overflow:hidden; }
+  header { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--line); background:linear-gradient(#2a2219,#1a1611); }
+  header h1 { font-size:14px; white-space:nowrap; margin:0; color:var(--gold); letter-spacing:.5px; font-weight:normal; }
+  header .ver { color:var(--dim); font-size:11px; white-space:nowrap; }
+  @media (max-width:480px){ header .ver { display:none; } }
+  .tabs { margin-left:auto; display:flex; gap:4px; }
+  button, select { font:inherit; color:var(--txt); background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:6px 10px; }
+  button.on { background:#4a3a1f; border-color:var(--gold); color:#fff3d6; }
+  #stage { position:absolute; top:46px; left:0; right:0; bottom:0; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; }
+  .panel { position:absolute; left:8px; right:8px; bottom:8px; background:rgba(20,16,11,.88); border:1px solid var(--line); border-radius:6px; padding:8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .panel label { color:var(--dim); font-size:12px; }
+  .dirs { display:grid; grid-template-columns:repeat(3,34px); gap:3px; }
+  .dirs button { padding:4px 0; font-size:13px; }
+  #hud { position:absolute; top:6px; left:8px; font:12px monospace; color:var(--gold); text-shadow:0 1px 2px #000; pointer-events:none; white-space:pre; }
+  #joy { position:absolute; left:24px; bottom:24px; width:120px; height:120px; border-radius:50%; border:2px solid rgba(216,180,106,.35); background:rgba(0,0,0,.25); display:none; touch-action:none; }
+  #knob { position:absolute; left:40px; top:40px; width:40px; height:40px; border-radius:50%; background:rgba(216,180,106,.55); }
+  #atk { position:absolute; right:24px; bottom:40px; width:78px; height:78px; border-radius:50%; display:none; font-size:13px; }
+  .hide { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Grim Dawn Survivor</h1><span class="ver">v0.1 · prueba de recursos</span>
+  <div class="tabs"><button id="tViewer" class="on">Visor</button><button id="tMove">Movimiento</button></div>
+</header>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="hud"></div>
+  <div class="panel" id="pViewer">
+    <select id="selChar"></select>
+    <select id="selAnim"></select>
+    <select id="selFloor"></select>
+    <div class="dirs" id="dirs"></div>
+    <button id="bPlay">⏸</button>
+    <button id="bAll">8 dir</button>
+    <label>Vel <input id="spd" type="range" min="0.25" max="2" step="0.25" value="1" style="width:70px"></label>
+    <label>Zoom <input id="zoom" type="range" min="0.5" max="3" step="0.25" value="1.5" style="width:70px"></label>
+  </div>
+  <div class="panel hide" id="pMove" style="top:44px;bottom:auto">
+    <label>Zoom <input id="zoom2" type="range" min="0.75" max="3" step="0.25" value="1.75" style="width:80px"></label>
+    <select id="selFloor2"></select>
+    <label>Enemigos <input id="nEnem" type="range" min="0" max="300" step="10" value="30" style="width:90px"></label>
+    <span style="color:var(--dim);font-size:12px">Joystick o WASD/flechas · Espacio = atacar</span>
+  </div>
+  <div id="joy"><div id="knob"></div></div>
+  <button id="atk">Atacar</button>
+</div>
+<script>
+(async function(){
+const BASE = 'assets/';
+const man = await (await fetch(BASE + 'manifest.json')).json();
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+function resize(){ cv.width = cv.clientWidth * DPR; cv.height = cv.clientHeight * DPR; }
+addEventListener('resize', resize); resize();
+
+const NAMES = { hero_soldier:'Héroe (Soldier)', zombie:'Zombie', skeleton:'Esqueleto', bonerat:'Rata de hueso', rifthound:'Rifthound' };
+const ANIMS = { idle:'Idle', run:'Correr', attack:'Atacar', hit:'Golpeado', death:'Muerte' };
+
+// ---- load images ----
+const imgs = {};
+function load(src){ return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
+const jobs = [];
+for (const [c, m] of Object.entries(man.chars)) for (const [a, d] of Object.entries(m.anims))
+  jobs.push(load(BASE + 'chars/' + d.file).then(i => imgs[c + ':' + a] = i));
+const floors = {};
+for (const f of man.floors) jobs.push(load(BASE + 'floors/' + f).then(i => floors[f] = i));
+await Promise.all(jobs);
+
+// floor patterns squashed for the 50° camera
+const PITCH = 50 * Math.PI / 180, SQ = Math.sin(PITCH);
+const fpat = {};
+for (const [f, img] of Object.entries(floors)) {
+  if (!img) continue;
+  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * SQ);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  fpat[f] = ctx.createPattern(c, 'repeat');
+}
+function drawFloor(f, ox, oy, z){
+  ctx.save(); ctx.fillStyle = fpat[f] || '#2b261d';
+  ctx.translate(cv.width/2 - ox*z, cv.height/2 - oy*z); ctx.scale(z, z);
+  ctx.fillRect(-4000 + ox, -4000 + oy, 8000, 8000);
+  ctx.restore();
+  ctx.fillStyle = 'rgba(10,8,5,.28)'; ctx.fillRect(0, 0, cv.width, cv.height);
+  // vignette
+  const g = ctx.createRadialGradient(cv.width/2, cv.height/2, Math.min(cv.width,cv.height)*.25, cv.width/2, cv.height/2, Math.max(cv.width,cv.height)*.7);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+}
+
+// draw one sprite frame with its ground anchor at (x,y)
+function drawSprite(c, a, dir, frame, x, y, z, alpha){
+  const m = man.chars[c], img = imgs[c + ':' + a]; if (!img) return;
+  const [cw, ch] = m.cell, [ax, ay] = m.anchor;
+  ctx.globalAlpha = alpha == null ? 1 : alpha;
+  ctx.drawImage(img, frame*cw, dir*ch, cw, ch, x - ax*z, y - ay*z, cw*z, ch*z);
+  ctx.globalAlpha = 1;
+}
+function shadow(x, y, r, z){ ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y, r*z, r*z*SQ*.6, 0, 0, 7); ctx.fill(); }
+// screen velocity -> sprite row: yaw 0 = towards camera (down), 90 = right
+function dirOf(dx, dy){ let yaw = Math.atan2(dx, dy) * 180 / Math.PI; return ((Math.round(yaw / 45) % 8) + 8) % 8; }
+
+// ---------------- VIEWER ----------------
+const V = { c:'hero_soldier', a:'run', dir:0, t:0, play:true, all:false, floor: man.floors[0] };
+for (const c of Object.keys(man.chars)) $('selChar').add(new Option(NAMES[c] || c, c));
+for (const sel of [$('selFloor'), $('selFloor2')]) for (const f of man.floors) sel.add(new Option(f.replace('floor_','').replace('.webp',''), f));
+function fillAnims(){ $('selAnim').innerHTML=''; for (const a of Object.keys(man.chars[V.c].anims)) $('selAnim').add(new Option(ANIMS[a] || a, a)); $('selAnim').value = V.a in man.chars[V.c].anims ? V.a : 'idle'; V.a = $('selAnim').value; }
+fillAnims();
+$('selChar').onchange = e => { V.c = e.target.value; fillAnims(); V.t = 0; };
+$('selAnim').onchange = e => { V.a = e.target.value; V.t = 0; };
+$('selFloor').onchange = e => V.floor = e.target.value;
+$('bPlay').onclick = () => { V.play = !V.play; $('bPlay').textContent = V.play ? '⏸' : '▶'; };
+$('bAll').onclick = () => { V.all = !V.all; $('bAll').classList.toggle('on', V.all); };
+// direction pad laid out by screen direction
+const PAD = [[5,'↖'],[4,'↑'],[3,'↗'],[6,'←'],[-1,'⟳'],[2,'→'],[7,'↙'],[0,'↓'],[1,'↘']];
+const dirBtns = {};
+for (const [d, s] of PAD) { const b = document.createElement('button'); b.textContent = s;
+  b.onclick = () => { V.dir = d; V.spin = d < 0; refreshDirs(); }; $('dirs').appendChild(b); dirBtns[d] = b; }
+function refreshDirs(){ for (const [d,b] of Object.entries(dirBtns)) b.classList.toggle('on', V.spin ? +d < 0 : +d === V.dir); }
+refreshDirs();
+function frameOf(ad, t){ const n = ad.frames, f = Math.floor(t * ad.fps); return ad.loop ? f % n : Math.min(f, n - 1); }
+
+function drawViewer(dt){
+  const z = +$('zoom').value * DPR, sp = +$('spd').value;
+  const ad = man.chars[V.c].anims[V.a];
+  if (V.play) V.t += dt * sp;
+  if (!ad.loop && V.t * ad.fps > ad.frames + 8) V.t = 0;   // replay one-shots
+  drawFloor(V.floor, 0, 0, z / DPR * DPR * .6);
+  const f = frameOf(ad, V.t);
+  if (V.all) {
+    const r = Math.min(cv.width, cv.height) * .32;
+    for (let d = 0; d < 8; d++) { const yaw = d * Math.PI / 4;
+      const x = cv.width/2 + Math.sin(yaw) * r, y = cv.height/2 - 30*DPR + Math.cos(yaw) * r * .8;
+      shadow(x, y, 26, z*.6); drawSprite(V.c, V.a, d, f, x, y, z*.6); }
+  } else {
+    const d = V.spin ? Math.floor(V.t * 1.2) % 8 : V.dir;
+    const x = cv.width/2, y = cv.height/2 + 40*DPR;
+    shadow(x, y, 30, z); drawSprite(V.c, V.a, d, f, x, y, z);
+  }
+  const m = man.chars[V.c];
+  $('hud').textContent = `${NAMES[V.c]} · ${ANIMS[V.a]}  frame ${f+1}/${ad.frames} @ ${ad.fps} fps\ncelda ${m.cell[0]}×${m.cell[1]}  FPS ${fps.toFixed(0)}`;
+}
+
+// ---------------- MOVEMENT TEST ----------------
+const P = { x:0, y:0, dir:0, a:'idle', t:0, atk:0, speed:230 };
+let foes = [];
+const FOE_TYPES = ['zombie','skeleton','bonerat','rifthound'];
+const FOE_SPD = { zombie:55, skeleton:95, bonerat:120, rifthound:150 };
+function spawnFoes(n){
+  while (foes.length < n) { const ang = Math.random()*7, r = 500 + Math.random()*700, c = FOE_TYPES[foes.length % 4];
+    foes.push({ c, x:P.x + Math.cos(ang)*r, y:P.y + Math.sin(ang)*r*SQ, dir:0, t:Math.random()*3, a:'run', dead:0 }); }
+  foes.length = n;
+}
+const keys = {};
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === ' ') attack(); });
+addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+let joy = { x:0, y:0, id:null };
+const J = $('joy'), K = $('knob');
+J.addEventListener('pointerdown', e => { joy.id = e.pointerId; J.setPointerCapture(e.pointerId); moveJoy(e); });
+J.addEventListener('pointermove', e => { if (e.pointerId === joy.id) moveJoy(e); });
+J.addEventListener('pointerup', () => { joy = { x:0, y:0, id:null }; K.style.left = K.style.top = '40px'; });
+function moveJoy(e){ const r = J.getBoundingClientRect(); let dx = e.clientX - r.left - 60, dy = e.clientY - r.top - 60;
+  const l = Math.hypot(dx, dy), mx = 45; if (l > mx) { dx *= mx/l; dy *= mx/l; }
+  joy.x = dx/mx; joy.y = dy/mx; K.style.left = (40+dx)+'px'; K.style.top = (40+dy)+'px'; }
+$('atk').onclick = attack;
+function attack(){ if (P.atk <= 0 && P.a !== 'death') { P.atk = man.chars.hero_soldier.anims.attack.frames / man.chars.hero_soldier.anims.attack.fps; P.t = 0;
+  for (const f of foes) if (!f.dead && Math.hypot(f.x-P.x, (f.y-P.y)/SQ) < 140) { f.dead = 1; f.t = 0; } } }
+
+function drawMove(dt){
+  const z = +$('zoom2').value * DPR;
+  spawnFoes(+$('nEnem').value);
+  let mx = joy.x, my = joy.y;
+  if (keys.a || keys.arrowleft) mx = -1; if (keys.d || keys.arrowright) mx = 1;
+  if (keys.w || keys.arrowup) my = -1; if (keys.s || keys.arrowdown) my = 1;
+  const l = Math.hypot(mx, my);
+  P.t += dt;
+  if (P.atk > 0) { P.atk -= dt; P.a = 'attack'; }
+  else if (l > .15) { mx /= Math.max(l,1); my /= Math.max(l,1);
+    P.x += mx * P.speed * dt; P.y += my * P.speed * dt * SQ; P.dir = dirOf(mx, my);
+    if (P.a !== 'run') { P.a = 'run'; P.t = 0; } }
+  else if (P.a !== 'idle') { P.a = 'idle'; P.t = 0; }
+  // foes chase
+  for (const f of foes) {
+    f.t += dt;
+    if (f.dead) { if (f.t > 4) { const ang = Math.random()*7; f.x = P.x + Math.cos(ang)*900; f.y = P.y + Math.sin(ang)*900*SQ; f.dead = 0; f.t = 0; } continue; }
+    const dx = P.x - f.x, dy = (P.y - f.y) / SQ, d = Math.hypot(dx, dy);
+    if (d > 70) { f.x += dx/d * FOE_SPD[f.c] * dt; f.y += dy/d * FOE_SPD[f.c] * dt * SQ; f.a = 'run'; }
+    else f.a = 'attack';
+    f.dir = dirOf(dx, dy);
+  }
+  drawFloor($('selFloor2').value, P.x, P.y, z * .6);
+  const cx = cv.width/2 - P.x*z*.6, cy = cv.height/2 - P.y*z*.6, zs = z*.6;
+  const list = foes.map(f => ({ y:f.y, f })).concat([{ y:P.y, p:1 }]).sort((a,b) => a.y - b.y);
+  for (const it of list) {
+    if (it.p) { const ad = man.chars.hero_soldier.anims[P.a]; const x = cx + P.x*zs, y = cy + P.y*zs;
+      shadow(x, y, 30, zs); drawSprite('hero_soldier', P.a, P.dir, frameOf(ad, P.t), x, y, zs); continue; }
+    const f = it.f, x = cx + f.x*zs, y = cy + f.y*zs;
+    if (x < -200 || y < -200 || x > cv.width + 200 || y > cv.height + 300) continue;
+    const a = f.dead ? 'death' : f.a, ad = man.chars[f.c].anims[a];
+    shadow(x, y, 24, zs * man.chars[f.c].scale * 1.6);
+    drawSprite(f.c, a, f.dir, frameOf(ad, f.t), x, y, zs, f.dead && f.t > 3 ? 4 - f.t : 1);
+  }
+  $('hud').textContent = `Prueba de movimiento · enemigos ${foes.length}\nFPS ${fps.toFixed(0)}`;
+}
+
+// ---------------- loop ----------------
+let mode = 'viewer', last = performance.now(), fps = 60;
+$('tViewer').onclick = () => setMode('viewer'); $('tMove').onclick = () => setMode('move');
+function setMode(m){ mode = m; $('tViewer').classList.toggle('on', m==='viewer'); $('tMove').classList.toggle('on', m==='move');
+  $('pViewer').classList.toggle('hide', m!=='viewer'); $('pMove').classList.toggle('hide', m!=='move');
+  J.style.display = $('atk').style.display = m==='move' ? 'block' : 'none'; }
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now; fps = fps*.95 + (1/Math.max(dt,1e-3))*.05;
+  ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#14110d'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (mode === 'viewer') drawViewer(dt); else drawMove(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
