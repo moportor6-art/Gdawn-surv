@@ -1,141 +1,210 @@
-# Grim Dawn Survivor — Roadmap priorizado
+# Ruta de desarrollo · Grim Dawn Survivor
 
-Port "mutante" de Grim Dawn al estilo Vampire Survivors.
-Proyecto sin fines de lucro, con autorización de Crate Entertainment.
+## 📌 PLAN POR VERSIONES (dic 2026) · manda sobre el resto de este archivo
 
-**Motor:** JavaScript + Canvas 2D dentro de una **APK de Android** (WebView) con actualizador desde GitHub, igual que Ragnarok Survivor. También corre en el navegador de PC.
-Se descartó Godot por los problemas de proyectos anteriores. La base JS es la misma que funcionó en D2 Survivors.
+✅ hecho y subido · 🟡 hecho, falta probar en tu celular · ⬜ pendiente · 🗂 necesita archivos del juego
 
-**Regla de recursos:** los `.arc` y `.arz` originales nunca se suben al repo. Solo se suben las herramientas (`tools/`) y los sprites ya convertidos que usa el juego.
+### YA HECHO (0.1 → 0.2.1)
+- ✅ **0.1 · Prueba de recursos:** extractor `.arc`, texturas `.tex`, modelos `.msh`, animaciones `.anm` con skinning; sprites de 8 direcciones del héroe Soldier (espada y escudo), zombie, esqueleto, rata de hueso y rifthound; visor web
+- 🟡 **0.2 · Prueba jugable:** joystick, auto-ataque, 6 habilidades del Soldado, 8 pasivas, oleadas, hordas, élites, jefe Rifthound Alfa, orbes de XP, pociones, imán, oro, rompibles, subir de nivel, resultados, modo sin fin
+- 🟡 **0.2.1 · APK y actualizador:** APK de Android con el actualizador de Ragnarok Survivor (Releases de GitHub), prueba automática antes de publicar, opciones de Gráficos, Sonido, Controles y Actualizador, botón atrás
+
+### 🔴 URGENTE (lo siguiente, en este orden)
+- ⬜ **0.2.2 · Pantalla horizontal panorámica + vertical** · el juego se diseña para el teléfono acostado (pantalla ancha tipo monitor, pero más alargada: 19.5:9 / 20:9) y también funciona de pie. Ver detalle abajo
+- ⬜ **0.2.3 · Ajustes de la prueba jugable** · lo que salga de tus partidas: dificultad, ritmo de nivel, joystick, tamaño del héroe
+- ⬜ **0.3.0 · Sonido real** 🗂 `Sound.arc`: golpes, habilidades, monstruos, interfaz, música de menú, combate y jefe, ambiente de bosque
+- ⬜ **0.3.1 · Escenario de Grim Dawn** · árboles, rocas, ruinas y cercas reales de Level Art, terreno mezclado, luz y niebla; los objetos estorban el paso
+- ⬜ **0.3.2 · Guardado y progreso entre partidas** · oro que se queda, récords por mapa, estadísticas totales, respaldo exportable
+
+### 🟠 NÚCLEO DEL JUEGO (lo que lo hace Grim Dawn)
+- ⬜ **0.4.0 · Las 6 maestrías base** 🗂 `FX.arc` · Soldado, Demolicionista, Ocultista, Hoja Nocturna, Arcanista, Chamán, cada una con sus habilidades icónicas y efectos originales
+- ⬜ **0.4.1 · Bestiario del Acto 1** · 10+ familias de enemigos con su comportamiento (a distancia, invocadores, cargas, explosivos) y héroes con nombre
+- ⬜ **0.5.0 · Botín, inventario y atributos** 🗂 `UI.arc` + `Text_ES.arc` · rarezas de Grim Dawn, stats de `database.arz`, 13 huecos de equipo, Físico / Astucia / Espíritu, nombres oficiales en español
+- ⬜ **0.5.1 · Equipo visible** · armadura, casco, hombreras y armas cambian el sprite del héroe
+- ⬜ **0.6.0 · Doble maestría** · 36 clases combinadas con su nombre original
+- ⬜ **0.6.1 · Devociones** · constelaciones como progreso permanente entre partidas
+
+### 🟡 CONTENIDO (antes de la 1.0: la estable lleva todo)
+- ⬜ **0.7 · Devil's Crossing y campaña Acto 1-2** · ciudad base con herrero, mercader y cofre; mapas de 15-30 min con jefe final; facciones con reputación
+- ⬜ **0.8 · Crisol como survivor sin fin** 🗂 `survivalmode1-3` · oleadas del Crisol, bendiciones, estandartes y récords
+- ⬜ **0.9 · Expansiones** 🗂 `gdx1`, `gdx2`, `gdx3` · maestrías, enemigos, mapas y jefes de Ashes of Malmouth, Forgotten Gods y Fangs of Asterkarn
+- ⬜ **0.10 · Colección** · enciclopedia de enemigos con bonos por bajas, logros y títulos
+- ⬜ **0.11 · Dificultades** · Normal, Élite y Definitiva con más vida, daño y mejor botín
+
+### 🏁 CIERRE
+- ⬜ **0.98 · Optimización** · dibujo por WebGL para 500+ enemigos, atlas de sprites, carga progresiva, memoria estable en sesiones largas
+- ⬜ **0.99 · Pulido final y pruebas del dueño** · balance y FPS en tu celular de 120 Hz y en PC con TODO el contenido dentro → arreglos de lo que salga
+- ⬜ **1.0 · Versión estable** · solo cuando todo lo anterior esté completo y probado
 
 ---
 
-## Estado actual (pipeline de recursos)
+Todo el arte, la música y los sonidos salen de los archivos originales de Grim Dawn (copia oficial de PC, permiso de Crate para un proyecto sin fines de lucro). Nada de sonidos hechos por código ni contenido generado con IA. Los efectos de habilidades que hoy se dibujan por código son **provisionales** hasta tener `FX.arc` (0.4.0).
 
-| Formato | Contenido | Estado |
+Cada versión sube el número en `app/build.gradle` (`def version`) y se marca aquí. Cada push a `main` corre la prueba (`tests/smoke.cjs`), compila la APK y la publica: el actualizador de la app la encuentra sola.
+
+## Cómo se lee lo que sigue
+
+- **Actualizaciones grandes:** cada versión junta varias cosas para que valga la pena descargarla.
+- En cada paso: **qué cambia**, **dónde** y **✔ prueba**. 🗂 = necesita archivos de tu copia del juego.
+- El modo survivor es el centro: salidas densas, habilidades automáticas y progreso entre partidas.
+
+| Fase | Versiones | Qué se gana |
 |---|---|---|
-| `.arc` (v3, LZ4) | Contenedor de recursos | ✅ Extractor propio (`tools/gdarc.py`) |
-| `.tex` | Texturas (DDS con mips invertidos) | ✅ Conversión a PNG (`tools/gdfmt.py`) |
-| `.msh` | Modelos 3D: vértices, UV, huesos, material | ✅ Lectura de geometría y textura |
-| `.anm` | Animaciones esqueléticas | ✅ Descifrado + skinning (`tools/gdrender.py`) |
-| `.arz` | Base de datos (stats, ítems, skills) | ⏳ Pendiente |
+| **A · Base jugable** | 0.1 → 0.2.1 | se ve como Grim Dawn, se juega, se instala y se actualiza solo |
+| **B · Urgente** | 0.2.2 → 0.3.2 | pantalla ancha, sonido, escenario y guardado |
+| **C · Núcleo** | 0.4.0 → 0.6.1 | maestrías, botín, doble clase y devociones |
+| **D · Contenido** | 0.7 → 0.11 | ciudad, campaña, Crisol, expansiones, colección |
+| **E · Cierre** | 0.98 → 1.0 | rendimiento, pulido final, versión estable |
 
-### Recursos recibidos
-- `Creatures.arc`: héroe, heroína y más de 40 familias de enemigos.
-- `Items.arc`: armas, armaduras, escudos, rompibles e íconos.
-- `Level Art.arc` y `Terrain Textures.arc`: escenario y pisos.
-- `Levels.arc` y `database.arz`.
+### Archivos del juego (carpeta `resources`): qué tengo y qué falta
 
-### Recursos pendientes (se piden cuando toque la versión)
-- `Fx.arc`: efectos (v0.4).
-- `Sounds.arc`: audio (v0.4).
-- `UI.arc`: interfaz e íconos de skills (v0.5).
-- `localization/`: textos en español (v0.5).
-- `survivalmode1-3/`: Crucible (v0.8).
-- `gdx1/`, `gdx2/` y `gdx3/`: expansiones (v0.9).
+| Archivo | Para qué | Estado |
+|---|---|---|
+| `Creatures.arc` | héroes, enemigos, animaciones | ✅ recibido |
+| `Items.arc` | armas, armaduras, íconos, rompibles | ✅ recibido |
+| `Level Art.arc`, `Terrain Textures.arc`, `Levels.arc` | escenario, pisos, mapas | ✅ recibido |
+| `database.arz` | stats reales | ✅ recibido |
+| `Sound.arc` (1.41 GB) | efectos, música y ambiente | ⬜ para 0.3.0 |
+| `FX.arc` (74 MB) | efectos de habilidades | ⬜ para 0.4.0 |
+| `UI.arc` (232 MB) | interfaz, íconos de habilidades | ⬜ para 0.5.0 |
+| `Text_ES.arc` (2.3 MB) | nombres y textos oficiales en español | ⬜ para 0.5.0 |
+| `survivalmode1-3` | Crisol | ⬜ para 0.8 |
+| `gdx1`, `gdx2`, `gdx3` | expansiones | ⬜ para 0.9 |
 
----
-
-## 🧪 v0.1 — Prueba de recursos ✅
-**Objetivo:** confirmar que los gráficos de Grim Dawn se ven bien en 2D antes de programar el juego.
-- [x] Lector de `.anm` + skinning (rotación = bind·conj(q), traslación = bind + delta, sin root motion)
-- [x] Render de sprites en 8 direcciones, cámara a 50° como el juego original (`tools/bake.py`)
-- [x] Héroe (Soldier) con espada y escudo de Items.arc: idle, correr, atacar, golpeado, muerte
-- [x] Enemigos Acto 1: zombie, esqueleto, rata de hueso + rifthound (extra)
-- [x] 6 texturas de piso del Acto 1
-- [x] **Visor web de sprites** (`index.html`, pestaña Visor)
-- [x] Prueba de movimiento con joystick y hasta 300 enemigos persiguiendo (pestaña Movimiento)
-- [x] Revisado: el personaje y su animación de correr se ven bien
-
-## 🧪 v0.2 — Prueba jugable ✅ (lista para probar)
-**Objetivo:** primer survivor jugable, mapa de 5 minutos.
-- [x] Joystick flotante (toca en cualquier parte), teclado WASD/flechas
-- [x] Auto-ataque de espada en arco hacia el enemigo más cercano
-- [x] **6 habilidades del Soldado** con 6 niveles cada una: Ataque de espada, Golpe de Fuego, Onda de Fuerza, Barrera de Hojas, Blitz, Grito de Guerra
-- [x] **8 pasivas** con 5 niveles: Acondicionamiento Militar, Voluntad de Menhir, Veteranía, Mando de Campo, Soldado Condecorado, Marcha Forzada, Instinto de Rover, Sangre de Chthon
-- [x] Oleadas crecientes + horda que te rodea cada minuto; enemigos nuevos por tiempo (esqueletos al minuto 1, rifthounds al 2)
-- [x] **Héroes (élites)** dorados con más vida, más daño y botín
-- [x] **Jefe** al 4:30: Rifthound Alfa — Señor de la Grieta, con barra de vida
-- [x] Orbes de XP (azul, verde y rojo según su valor), pociones de vida, imán y oro
-- [x] Subida de nivel: elegir 1 de 3 mejoras
-- [x] Barriles, cajas y jarrones rompibles (adelantado de la v0.3)
-- [x] Números de daño, críticos, destello al golpear, temblor de cámara, viñeta
-- [x] Vida, muerte, victoria, modo sin fin tras derrotar al jefe, tabla de daño por habilidad, mejor tiempo guardado
-- [x] Pausa con zoom ajustable, FPS y números de daño activables
-- [x] Sin tope de FPS (usa la frecuencia de la pantalla)
-
-## ✅ v0.2.1 — APK, actualizador y opciones
-- [x] APK de Android (`com.moportor6.grimdawn`) con clave de firma fija: cada versión se instala encima de la anterior
-- [x] **Actualizador** igual al de Ragnarok Survivor: cada push a `main` compila y publica una versión en GitHub (Releases); la app la encuentra al abrir. Si solo cambió el juego baja únicamente los archivos nuevos; si cambió la parte nativa baja la APK completa. Novedades, Omitir versión, Más tarde, vuelta atrás automática si no arranca y botón "Volver al contenido de la APK"
-- [x] Prueba automática sin internet (`tests/smoke.cjs`) antes de publicar: si falla, no se publica
-- [x] **Opciones → Gráficos:** resolución, efectos, límite de FPS (sin límite/120/90/60/30), frecuencia de pantalla (Android), ahorro con batería baja, zoom, FPS, números de daño, animación de muerte, sombras, luz y viñeta, temblor
-- [x] **Opciones → Sonido:** volumen general, música, habilidades, monstruos, interfaz, sonar al minimizar (listo para los sonidos de Sounds.arc)
-- [x] **Opciones → Controles:** joystick flotante o fijo, tamaño, vibración y orientación (Android)
-- [x] **Opciones → Actualizador:** versión, buscar actualización, volver al contenido de la APK
-- [x] Botón atrás de Android (pausa / cierra ventanas / pregunta si salir), pausa al minimizar, pantalla siempre encendida, 90/120 Hz
-
-## 🧪 v0.3 — Prueba de escenario
-**Objetivo:** que el mapa se sienta Grim Dawn y no un fondo plano.
-- [ ] Terreno con mezcla de texturas reales (Terrain Textures).
-- [ ] Props de Level Art (árboles, rocas, ruinas, cercas) como sprites con profundidad.
-- [x] Barriles y cajas rompibles que sueltan oro y pociones (hecho en la v0.2).
-- [ ] Iluminación simple de atmósfera oscura (viñeta, luz del jugador).
-- [ ] Mapa: alrededores de Devil's Crossing.
-- [ ] Optimización: atlas de sprites, culling y carga progresiva.
+No hacen falta: `Fonts.arc`, `Shaders.arc`, `Conversations.arc`, `Quests.arc`, `Scripts.arc`, `System.arc`, `menu.arc` ni los `Text_` de otros idiomas.
 
 ---
 
-## v0.4 — Combate y clases base (update grande)
-- [ ] Las 6 maestrías base: Soldier, Demolitionist, Occultist, Nightblade, Arcanist y Shaman.
-- [ ] De 5 a 6 skills automáticas por maestría, tomadas de las más icónicas del juego (Blitz, Fire Strike, Doom Bolt, Blade Arc, Panetti's Replicating Missile, Devouring Swarm...).
-- [ ] Efectos reales de Fx.arc y sonidos de Sounds.arc.
-- [ ] Tipos de daño de Grim Dawn: físico, fuego, frío, rayo, ácido, vitalidad, caos y éter.
-- [ ] Más enemigos: 10 o más familias, cada una con su comportamiento.
-- [ ] Héroes campeón y jefe al final de cada mapa.
+## Fase A · Base jugable
 
-## v0.5 — Loot, inventario y atributos (update grande)
-- [ ] Rarezas de Grim Dawn: común, mágico, raro, épico y legendario, con los colores originales.
-- [ ] Stats reales leídos de `database.arz`.
-- [ ] Inventario y equipo completo (cabeza, hombros, pecho, manos, cintura, piernas, pies, armas, amuleto, anillos, medalla, reliquia) con íconos de Items.arc.
-- [ ] Puntos de atributo al subir de nivel: Physique, Cunning y Spirit.
-- [ ] Armadura visible en el sprite (variantes pre-renderizadas por set).
-- [ ] Interfaz con estilo Grim Dawn (UI.arc) y textos en español (localization).
+### ✅ 0.1 · Prueba de recursos
+- Extractor propio de `.arc` (v3, LZ4), texturas `.tex` (DDS con mipmaps invertidos), modelos `.msh` y animaciones `.anm` (rotación = bind·conj(q), traslación = bind + delta, sin movimiento de raíz).
+- Render sin pantalla (OpenGL/EGL) a 8 direcciones con la cámara del juego (50°): `tools/gdrender.py`, `tools/bake.py`.
+- ✔ correr se ve bien en las 8 direcciones (revisado por el dueño).
 
-## v0.6 — Doble maestría y Devociones (update grande)
-- [ ] Elegir una segunda maestría para crear la clase combinada, con los nombres originales (Warlord, Witch Hunter...).
-- [ ] Constelaciones de Devoción como progresión permanente entre partidas.
-- [ ] Componentes y aumentos para el equipo.
-- [ ] Guardado local del progreso.
+### 🟡 0.2 · Prueba jugable
+- `js/game.js`: joystick flotante, auto-ataque de espada, Golpe de Fuego, Onda de Fuerza, Barrera de Hojas, Blitz, Grito de Guerra (6 niveles), 8 pasivas (5 niveles), oleadas, hordas por minuto, élites dorados, jefe a los 4:30, orbes, pociones, imán, oro, barriles/cajas/jarrones, resultados con daño por habilidad, modo sin fin.
+- ✔ prueba automática: partida, subir de nivel, pausa, jefe, victoria y derrota.
 
-## v0.7 — Campaña Acto 1–2 (update grande)
-- [ ] Hub en Devil's Crossing con herrero, mercader y cofre compartido.
-- [ ] Mapas de 15 a 30 minutos con jefe final: Burrwitch, Arkovian Foothills y Old Arkovia, hasta The Warden.
-- [ ] Sistema de facciones con reputación (Devil's Crossing, Rovers, Black Legion...).
-- [ ] Crafteo de equipo con el herrero.
-
-## v0.8 — Crucible como modo Survivor puro (update grande)
-- [ ] Oleadas del Crucible (`survivalmode`) adaptadas al modo survivor sin fin.
-- [ ] Bendiciones y estandartes de soporte.
-- [ ] Tabla de récords local.
-
-## v0.9 — Contenido de expansiones (update grande)
-- [ ] Recursos de `gdx1`, `gdx2` y `gdx3`: nuevas maestrías, enemigos, mapas y sets.
-- [ ] Nemesis y jefes de expansión.
-
-## 🎯 v1.0 — Lanzamiento
-- [ ] Todas las maestrías, la campaña completa adaptada y el Crucible.
-- [ ] Dificultades Normal, Élite y Definitiva.
-- [ ] APK para Android y versión de PC.
-- [ ] Balance general y optimización final.
+### 🟡 0.2.1 · APK y actualizador
+- `app/src/main/java/.../MainActivity.java` (WebView en `https://grimdawn.offline/`, nada sale a internet salvo el actualizador), `Updater.java`, `InstallReceiver.java`: mismo sistema que Ragnarok Survivor.
+- `.github/workflows/build-apk.yml`: prueba → compila → publica `build-N` con la APK, `contenido.json` y paquetes.
+- Opciones (`js/opciones.js`, `js/ui-opciones.js`): resolución, efectos, límite de FPS, Hz de pantalla, ahorro de batería, zoom, sombras, luz, temblor; 5 volúmenes; joystick flotante/fijo y tamaño; vibración; orientación; actualizador.
+- ✔ release build-1 publicada; las siguientes se instalan encima.
 
 ---
 
-## Después de 1.0
-- **Modo clásico:** port fiel ARPG de Grim Dawn, con cámara isométrica, campaña normal y sin oleadas.
-- Reescalado de texturas (upscaler) para PC y móvil de gama alta.
-- Ideas extra: Shattered Realm como modo de pisos progresivos y eventos semanales con jefes rotativos.
+## Fase B · Urgente
+
+### ⬜ 0.2.2 · Pantalla horizontal panorámica + vertical
+El juego pasa a pensarse para el teléfono **acostado** (pantalla ancha como un monitor, pero más alargada: 19.5:9, 20:9), que será el modo principal. De pie (vertical) sigue funcionando, pero ya no es el diseño base.
+- **Arranque y orientación:** la APK abre en horizontal (`sensorLandscape`). Opción **Orientación**: Horizontal (por defecto) · Girar con el teléfono · Vertical. Girar a mitad de partida no reinicia la partida.
+- **Cámara:** el tamaño del héroe se calcula con el lado corto de la pantalla, así se ve igual de grande acostado o de pie; en horizontal se ve más mundo a los lados. Las apariciones de enemigos y el despawn usan el área visible real (que no salgan dentro de la vista en pantallas muy anchas).
+- **HUD horizontal:** vida y XP arriba a la izquierda, tiempo al centro, bajas y oro a la derecha, habilidades en fila abajo a la izquierda, barra de jefe centrada; nada tapa el centro de la acción.
+- **Muesca y bordes redondeados:** márgenes seguros (`viewport-fit=cover` + `env(safe-area-inset-*)`) para que la cámara frontal no tape el HUD ni el joystick.
+- **Ventanas en horizontal:** subir de nivel con las **3 cartas lado a lado**; menú en dos columnas (héroe a la izquierda, botones a la derecha); opciones con pestañas a la izquierda y contenido a la derecha; resultados en dos columnas. Botones de 44 px mínimo y sin scroll en 20:9.
+- **Joystick:** el fijo se recoloca al girar; el flotante solo aparece en la mitad izquierda en horizontal (la derecha queda libre para botones futuros).
+- **PC:** en monitores 16:9 y ultrawide se ve como en el teléfono acostado.
+- ✔ prueba automática en 915×412 (horizontal) y 412×915 (vertical): menú, opciones, partida, subir de nivel, jefe y fin sin nada cortado; capturas de ambas.
+
+### ⬜ 0.2.3 · Ajustes de la prueba jugable
+- Lo que reportes de tus partidas en el celular: dificultad por minuto, curva de experiencia, daño de cada habilidad, sensación del joystick, tamaño del héroe y de los enemigos, legibilidad de los números.
+- Héroe que se distinga mejor del suelo (contorno sutil o más luz), si hace falta.
+- ✔ simulación de 5 min con bot: nivel 12-18 al llegar al jefe, sin morir antes del minuto 2 sin mejoras defensivas.
+
+### ⬜ 0.3.0 · Sonido real 🗂
+- Extraer de `Sound.arc`: espada (corte, golpe), fuego, onda, blitz, grito, golpe recibido, muerte y ataque de cada enemigo, subir de nivel, poción, oro, botones; música de menú, combate y jefe; ambiente de bosque y viento.
+- Convertir a `.ogg` en `assets/sfx/` y `assets/music/`, listados en `manifest.json` (`sounds`, `music`); `js/audio.js` ya está listo (5 buses de volumen, variación de tono, límite para no saturar con cientos de enemigos).
+- ✔ cada habilidad y cada enemigo con sonido; los volúmenes de Opciones se respetan; silencio al minimizar.
+
+### ⬜ 0.3.1 · Escenario de Grim Dawn
+- Hornear de `Level Art.arc` árboles, troncos, rocas, ruinas, cercas, carretas y tumbas del Acto 1 como sprites con profundidad y sombra.
+- Terreno con mezcla de 2-3 texturas por zona (`Terrain Textures.arc`), caminos de tierra, charcos.
+- Los objetos grandes **estorban el paso** del héroe y de los enemigos (rodeo simple).
+- Iluminación: niebla baja, partículas de polvo/hojas, luz del héroe; mapa "Alrededores de Devil's Crossing".
+- ✔ 300 enemigos con escenario a 60 FPS o más en el celular; nadie queda atorado más de 2 s.
+
+### ⬜ 0.3.2 · Guardado y progreso entre partidas
+- Guardado en el teléfono (`gds-guardado`): oro acumulado, récords por mapa, enemigos derrotados por tipo, partidas, tiempo total.
+- Pantalla de estadísticas en el menú; exportar/importar respaldo (en la APK con el selector de archivos, como Ragnarok Survivor).
+- ✔ el progreso sobrevive a cerrar la app y a las actualizaciones.
 
 ---
 
-## Bugs conocidos
-_(ninguno todavía)_
+## Fase C · Núcleo del juego
+
+### ⬜ 0.4.0 · Las 6 maestrías base 🗂
+- Soldado, Demolicionista, Ocultista, Hoja Nocturna, Arcanista y Chamán: elegir al empezar, 6-8 habilidades automáticas cada una (Golpe de Fuego, Granada Térmica, Descarga Funesta, Arco de Hojas, Misil Replicante de Panetti, Enjambre Devorador…) y sus pasivas.
+- Efectos originales de `FX.arc` (reemplazan los provisionales), sprites del héroe con el arma de cada maestría (pistola, foco, dos dagas, arma a dos manos).
+- Tipos de daño de Grim Dawn: físico, perforante, fuego, frío, rayo, ácido, vitalidad, caos y éter, con resistencias por enemigo.
+- ✔ cada maestría jugable de principio a jefe.
+
+### ⬜ 0.4.1 · Bestiario del Acto 1
+- 10+ familias nuevas con comportamiento: a distancia (esqueletos arqueros, rifles), invocadores (reanimadores), cargas (trolls, jabalíes), explosivos (zombis hinchados), enjambres (insectos), voladores (arpías).
+- Héroes con nombre y jefes del Acto 1 con ataques especiales y barra propia.
+- ✔ cada enemigo con sus 5 animaciones y su conducta visible.
+
+### ⬜ 0.5.0 · Botín, inventario y atributos 🗂
+- Rarezas y colores originales (común, mágico, raro, épico, legendario), afijos y stats reales de `database.arz`.
+- 13 huecos de equipo con íconos de `Items.arc`; comparar, equipar lo mejor, vender sobrantes.
+- Puntos de atributo: Físico, Astucia y Espíritu; interfaz con estilo de Grim Dawn (`UI.arc`) y nombres oficiales en español (`Text_ES.arc`).
+- ✔ el botín cambia de verdad cómo juega el héroe.
+
+### ⬜ 0.5.1 · Equipo visible
+- Variantes del sprite del héroe por pieza (pecho, casco, hombreras, piernas) y por arma, horneadas en capas que se combinan sin re-renderizar todo.
+- ✔ cambiar una pieza cambia el sprite en las 8 direcciones y en todas las animaciones.
+
+### ⬜ 0.6.0 · Doble maestría
+- Al nivel 10 se elige una segunda maestría: 36 combinaciones con su nombre original y habilidades de ambas.
+- ✔ cualquier combinación funciona y se guarda.
+
+### ⬜ 0.6.1 · Devociones
+- Constelaciones de Devoción como árbol permanente entre partidas, con puntos por santuarios y jefes; habilidades de devoción que se disparan solas.
+- ✔ el progreso de devociones se guarda y se nota en la siguiente partida.
+
+---
+
+## Fase D · Contenido
+
+### ⬜ 0.7 · Devil's Crossing y campaña Acto 1-2
+- Ciudad base (sin enemigos) con herrero (fabricar y aumentar equipo), mercader, cofre compartido y portal a los mapas.
+- Mapas de 15-30 min con jefe final: Burrwitch, Colinas Arkovianas, Antigua Arkovia, hasta El Guardián (The Warden).
+- Facciones con reputación (Devil's Crossing, Rovers, Legión Negra…) y sus recompensas.
+
+### ⬜ 0.8 · Crisol como survivor sin fin 🗂
+- Oleadas del Crisol adaptadas, bendiciones, estandartes de apoyo y tabla de récords.
+
+### ⬜ 0.9 · Expansiones 🗂
+- Maestrías nuevas, enemigos, mapas, sets y jefes de las tres expansiones; Némesis.
+
+### ⬜ 0.10 · Colección
+- Enciclopedia de enemigos con bonos por bajas, logros con títulos, desbloqueos de maestrías y mapas.
+
+### ⬜ 0.11 · Dificultades
+- Normal, Élite y Definitiva: más vida, daño y resistencias de los enemigos a cambio de mejor botín.
+
+---
+
+## Fase E · Cierre
+
+### ⬜ 0.98 · Optimización
+- Dibujo por WebGL (instancias) para 500+ enemigos con efectos, atlas de sprites, carga progresiva de recursos, sin tirones por recolección de memoria.
+- ✔ 500 enemigos a la frecuencia de la pantalla en tu celular de 120 Hz.
+
+### ⬜ 0.99 · Pulido final y pruebas del dueño
+- Balance completo y FPS en celular y PC con TODO el contenido dentro; arreglos de lo que salga; textos revisados.
+
+### ⬜ 1.0 · Versión estable
+- Solo se publica cuando todo lo anterior esté completo y probado.
+
+---
+
+## 🔵 Después de la 1.0
+- **Modo clásico:** port fiel ARPG de Grim Dawn (cámara isométrica, campaña normal, sin oleadas).
+- Reescalado de texturas (versión mejorada, la original queda por defecto).
+- Reinos Destrozados (Shattered Realm) como pisos progresivos; eventos semanales con jefes rotativos.
+
+## Riesgos
+- Formatos propios de Crate: `.msh`, `.anm` y `.tex` ya están descifrados; faltan los de efectos (`.pfx`), sonido y mapas (`.map`/`.lvl`), que podrían costar más.
+- Equipo visible (0.5.1) multiplica los sprites: se hornea por capas para no inflar la APK sin control.
+- `Sound.arc` pesa 1.41 GB: se convierte solo lo que usa el juego, a `.ogg`, para que la APK no crezca de más.
