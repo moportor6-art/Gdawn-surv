@@ -37,6 +37,7 @@
       </div>
     </div>
     <button id="bStart" class="big">Comenzar</button>
+    <div class="btns"><button id="bMenuOpc">Opciones</button><button id="bSalir">Salir</button></div>
     <p class="tip">Muévete con el dedo en cualquier parte de la pantalla, o con WASD. El héroe ataca solo. Sobrevive 5 minutos y derrota al jefe.</p>
     <p class="best" id="best"></p>
     <a class="link" href="viewer.html">Visor de sprites</a>
@@ -54,10 +55,24 @@
   <div class="card">
     <h2>Pausa</h2>
     <div id="pauseSkills"></div>
-    <label class="opt">Zoom <input id="optZoom" type="range" min="1" max="3.5" step="0.25" value="2"></label>
-    <label class="opt"><input id="optFps" type="checkbox" checked> Mostrar FPS</label>
-    <label class="opt"><input id="optNums" type="checkbox" checked> Números de daño</label>
-    <div class="btns"><button id="bResume" class="big">Continuar</button><button id="bQuit">Abandonar</button></div>
+    <div class="btns"><button id="bResume" class="big">Continuar</button><button id="bPauseOpc">Opciones</button><button id="bQuit">Abandonar</button></div>
+  </div>
+</section>
+
+<section id="opciones" class="screen hide">
+  <div class="card opc">
+    <h2>Opciones</h2>
+    <div id="opTabs" class="op-tabs"></div>
+    <div id="opPag" class="op-pag"></div>
+    <div class="btns"><button id="bOpcVolver" class="big">Volver</button></div>
+  </div>
+</section>
+
+<section id="salir" class="screen hide">
+  <div class="card">
+    <h2>¿Salir del juego?</h2>
+    <p class="tip" id="salirWeb"></p>
+    <div class="btns"><button id="bSalirSi" class="big">Salir</button><button id="bSalirNo">Seguir jugando</button></div>
   </div>
 </section>
 
@@ -72,6 +87,9 @@
 
 <div id="loading" class="screen"><div class="card"><p id="loadTxt">Cargando recursos…</p><div class="lbar"><div id="loadFill"></div></div></div></div>
 
+<script src="js/opciones.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui-opciones.js"></script>
 <script src="js/data.js"></script>
 <script src="js/game.js"></script>
 </body>

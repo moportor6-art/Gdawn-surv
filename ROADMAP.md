@@ -3,7 +3,7 @@
 Port "mutante" de Grim Dawn al estilo Vampire Survivors.
 Proyecto sin fines de lucro, con autorización de Crate Entertainment.
 
-**Motor:** JavaScript + Canvas/WebGL, en navegador (PC y móvil). Más adelante se empaqueta como APK con Capacitor.
+**Motor:** JavaScript + Canvas 2D dentro de una **APK de Android** (WebView) con actualizador desde GitHub, igual que Ragnarok Survivor. También corre en el navegador de PC.
 Se descartó Godot por los problemas de proyectos anteriores. La base JS es la misma que funcionó en D2 Survivors.
 
 **Regla de recursos:** los `.arc` y `.arz` originales nunca se suben al repo. Solo se suben las herramientas (`tools/`) y los sprites ya convertidos que usa el juego.
@@ -63,6 +63,16 @@ Se descartó Godot por los problemas de proyectos anteriores. La base JS es la m
 - [x] Vida, muerte, victoria, modo sin fin tras derrotar al jefe, tabla de daño por habilidad, mejor tiempo guardado
 - [x] Pausa con zoom ajustable, FPS y números de daño activables
 - [x] Sin tope de FPS (usa la frecuencia de la pantalla)
+
+## ✅ v0.2.1 — APK, actualizador y opciones
+- [x] APK de Android (`com.moportor6.grimdawn`) con clave de firma fija: cada versión se instala encima de la anterior
+- [x] **Actualizador** igual al de Ragnarok Survivor: cada push a `main` compila y publica una versión en GitHub (Releases); la app la encuentra al abrir. Si solo cambió el juego baja únicamente los archivos nuevos; si cambió la parte nativa baja la APK completa. Novedades, Omitir versión, Más tarde, vuelta atrás automática si no arranca y botón "Volver al contenido de la APK"
+- [x] Prueba automática sin internet (`tests/smoke.cjs`) antes de publicar: si falla, no se publica
+- [x] **Opciones → Gráficos:** resolución, efectos, límite de FPS (sin límite/120/90/60/30), frecuencia de pantalla (Android), ahorro con batería baja, zoom, FPS, números de daño, animación de muerte, sombras, luz y viñeta, temblor
+- [x] **Opciones → Sonido:** volumen general, música, habilidades, monstruos, interfaz, sonar al minimizar (listo para los sonidos de Sounds.arc)
+- [x] **Opciones → Controles:** joystick flotante o fijo, tamaño, vibración y orientación (Android)
+- [x] **Opciones → Actualizador:** versión, buscar actualización, volver al contenido de la APK
+- [x] Botón atrás de Android (pausa / cierra ventanas / pregunta si salir), pausa al minimizar, pantalla siempre encendida, 90/120 Hz
 
 ## 🧪 v0.3 — Prueba de escenario
 **Objetivo:** que el mapa se sienta Grim Dawn y no un fondo plano.

@@ -3,3 +3,10 @@
 raw/
 extracted/
 __pycache__/
+.gradle/
+build/
+app/build/
+local.properties
+node_modules
+capturas/
+app/src/main/assets/contenido-base.json

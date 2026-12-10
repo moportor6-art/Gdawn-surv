@@ -1,0 +1,83 @@
+// Prueba automática del juego sin internet: menú, opciones, partida, subir de nivel, pausa, jefe y fin.
+// Uso: node tests/smoke.cjs <carpeta www> <carpeta capturas>
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const WWW = path.resolve(process.argv[2] || 'app/src/main/assets/www'), OUT = process.argv[3] || 'capturas';
+const HOST = 'https://grimdawn.offline/';
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', json: 'application/json', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav', webp: 'image/webp' };
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+  const page = await browser.newPage({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, hasTouch: true });
+  const errores = [];
+  page.on('pageerror', e => errores.push('error: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
+  // Igual que la APK: el juego se sirve desde la carpeta y nada sale a internet
+  await page.route('**/*', r => {
+    const u = new URL(r.request().url());
+    if (u.origin + '/' !== HOST) { errores.push('intentó salir a internet: ' + u.href); return r.abort(); }
+    const f = path.join(WWW, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname));
+    if (!f.startsWith(WWW) || !fs.existsSync(f)) { errores.push('falta archivo: ' + u.pathname); return r.fulfill({ status: 404, body: '' }); }
+    r.fulfill({ status: 200, contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) });
+  });
+  const paso = async (nombre, fn) => { await fn(); console.log('ok ·', nombre); };
+  const visible = s => page.waitForSelector(s, { state: 'visible', timeout: 30000 });
+  // espera una ventana eligiendo las mejoras que vayan saliendo
+  const esperar = async s => { for (let i = 0; i < 200; i++) { if (await page.isVisible(s)) return; if (await page.isVisible('#levelup')) await page.click('.choice >> nth=0'); await page.waitForTimeout(150); } throw new Error('no apareció ' + s); };
+
+  await page.goto(HOST + '#debug');
+  await paso('menú', async () => { await visible('#bStart'); await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/1-menu.png` }); });
+  await paso('opciones', async () => {
+    await page.click('#bMenuOpc'); await visible('#opPag');
+    for (let i = 0; i < 4; i++) { await page.click(`#opTabs button >> nth=${i}`); await page.screenshot({ path: `${OUT}/2-opciones-${i}.png` }); }
+    await page.click('#opTabs button >> nth=0');
+    await page.selectOption('#opPag select >> nth=2', '60');
+    if ((await page.evaluate(() => OPC.datos.fps)) !== 60) throw new Error('la opción de FPS no se guardó');
+    await page.selectOption('#opPag select >> nth=2', '0');
+    await page.click('#bOpcVolver');
+  });
+  await paso('partida', async () => {
+    await page.click('#bStart');
+    await page.waitForFunction(() => window.GDdbg && GDdbg.G && GDdbg.G.t > 0.3);
+    const x0 = await page.evaluate(() => GDdbg.G.P.x);
+    await page.keyboard.down('KeyD'); await page.waitForTimeout(1200); await page.keyboard.up('KeyD');
+    if (!(await page.evaluate(x0 => GDdbg.G.P.x > x0 + 40, x0))) throw new Error('el héroe no se movió');
+    await page.screenshot({ path: `${OUT}/3-partida.png` });
+  });
+  await paso('habilidades y subir de nivel', async () => {
+    await page.evaluate(() => { for (const k of ['onda', 'barrera', 'grito', 'blitz', 'fuego']) GDdbg.lv(k); GDdbg.G.P.hp = 1e9; GDdbg.G.P.maxhp = 1e9; });
+    await page.evaluate(() => { const G = GDdbg.G; G.xp = G.xpNext - 0.5; });
+    await page.waitForTimeout(3000);
+    await page.evaluate(() => { const G = GDdbg.G; const f = G.foes.find(f => !f.dead); if (f) { G.orbs.push({ x: G.P.x, y: G.P.y, v: 50, kind: 'xp' }); } });
+    await visible('#levelup');
+    await page.screenshot({ path: `${OUT}/4-nivel.png` });
+    while (await page.isVisible('#levelup')) { await page.click('.choice >> nth=0'); await page.waitForTimeout(150); }
+  });
+  await paso('pausa', async () => {
+    await page.keyboard.press('Escape'); await visible('#pause');
+    await page.click('#bPauseOpc'); await visible('#opPag'); await page.click('#bOpcVolver'); await visible('#pause');
+    await page.click('#bResume');
+  });
+  await paso('jefe', async () => {
+    await page.evaluate(() => GDdbg.warp(269));
+    await page.waitForFunction(() => GDdbg.G.boss, null, { timeout: 15000 });
+    await page.evaluate(() => { const G = GDdbg.G; G.boss.x = G.P.x + 160; G.boss.y = G.P.y; });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUT}/5-jefe.png` });
+    await page.evaluate(() => { const G = GDdbg.G; G.boss.hp = 1; });
+    await page.waitForFunction(() => GDdbg.G.bossDead, null, { timeout: 20000 });
+    await esperar('#over'); await page.screenshot({ path: `${OUT}/6-victoria.png` });
+  });
+  await paso('derrota', async () => {
+    await page.click('#bRetry'); await page.waitForFunction(() => GDdbg.G.t > 0.2);
+    await page.evaluate(() => { const G = GDdbg.G; G.P.hp = 1; G.st.armor = 0; G.st.regen = 0; GDdbg.spawn('zombie', 30, 30); });
+    await esperar('#over'); await page.screenshot({ path: `${OUT}/7-derrota.png` });
+  });
+  await paso('visor de sprites', async () => {
+    await page.goto(HOST + 'viewer.html'); await page.waitForTimeout(1500); await page.screenshot({ path: `${OUT}/8-visor.png` });
+  });
+  await browser.close();
+  if (errores.length) { console.error('FALLÓ:\n' + [...new Set(errores)].join('\n')); process.exit(1); }
+  console.log('Todo bien');
+})().catch(e => { console.error('FALLÓ:', e.message); process.exit(1); });

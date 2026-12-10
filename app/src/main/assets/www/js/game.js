@@ -6,10 +6,12 @@ const cv = $('cv'), ctx = cv.getContext('2d');
 const BASE = 'assets/';
 const PITCH = 50 * Math.PI / 180, SQ = Math.sin(PITCH);
 const SPR = 0.6;                       // sprite px -> screen px at zoom 1
-let DPR = Math.min(window.devicePixelRatio || 1, 2);
+const O = OPC.datos;
+let DPR = Math.min(window.devicePixelRatio || 1, OPC.dprMax());
 let W = 0, H = 0;
-function resize() { DPR = Math.min(window.devicePixelRatio || 1, 2); W = cv.width = Math.round(innerWidth * DPR); H = cv.height = Math.round(innerHeight * DPR); }
+function resize() { DPR = Math.min(window.devicePixelRatio || 1, OPC.dprMax()); W = cv.width = Math.round(innerWidth * DPR); H = cv.height = Math.round(innerHeight * DPR); }
 addEventListener('resize', resize); resize();
+OPC.alCambiar(k => { if (k === 'calidad') resize(); if (k === 'joy' || k === 'joyModo') joyEstilo(); });
 
 const store = { get(k, d) { try { const v = localStorage.getItem('gds_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem('gds_' + k, JSON.stringify(v)); } catch (e) {} } };
@@ -66,17 +68,27 @@ addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key =
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 const JB = $('joyBase'), JK = $('joyKnob');
-cv.addEventListener('pointerdown', e => { if (state !== 'play' || joy.id !== null) return; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0;
-  JB.style.left = e.clientX + 'px'; JB.style.top = e.clientY + 'px'; JB.classList.remove('hide'); JK.style.transform = ''; });
-cv.addEventListener('pointermove', e => { if (e.pointerId !== joy.id) return; let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const l = Math.hypot(dx, dy), m = 50;
-  if (l > m) { dx *= m / l; dy *= m / l; } joy.x = dx / m; joy.y = dy / m; JK.style.transform = `translate(${dx}px,${dy}px)`; });
-const endJoy = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; JB.classList.add('hide'); };
+const JOYK = { chico: 0.8, normal: 1, grande: 1.3 };
+function joyEstilo() {
+  const k = JOYK[O.joy] || 1; document.documentElement.style.setProperty('--joy', k);
+  if (O.joyModo === 'fijo') { JB.style.left = (80 * k + 16) + 'px'; JB.style.top = (innerHeight - 80 * k - 30) + 'px'; }
+  JB.classList.toggle('hide', !(O.joyModo === 'fijo' && state === 'play'));
+}
+function joyCentro() { const r = JB.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+cv.addEventListener('pointerdown', e => {
+  if (state !== 'play' || joy.id !== null) return;
+  if (O.joyModo === 'fijo') { if (e.clientX > innerWidth * 0.6) return; [joy.ox, joy.oy] = joyCentro(); }
+  else { joy.ox = e.clientX; joy.oy = e.clientY; JB.style.left = e.clientX + 'px'; JB.style.top = e.clientY + 'px'; }
+  joy.id = e.pointerId; joy.x = joy.y = 0; JB.classList.remove('hide'); JK.style.transform = ''; moverJoy(e);
+});
+function moverJoy(e) { let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const l = Math.hypot(dx, dy), m = 50 * (JOYK[O.joy] || 1);
+  if (l > m) { dx *= m / l; dy *= m / l; } joy.x = dx / m; joy.y = dy / m; JK.style.transform = `translate(${dx}px,${dy}px)`; }
+cv.addEventListener('pointermove', e => { if (e.pointerId === joy.id) moverJoy(e); });
+const endJoy = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; JK.style.transform = ''; if (O.joyModo !== 'fijo') JB.classList.add('hide'); };
 cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
 
 // ---------------------------------------------------------------- state
 let state = 'load', G = null;
-const opts = { zoom: store.get('zoom', 2), fps: store.get('fps', true), nums: store.get('nums', true) };
-$('optZoom').value = opts.zoom; $('optFps').checked = opts.fps; $('optNums').checked = opts.nums;
 
 function newGame() {
   makeFloor(man.floors[Math.floor(Math.random() * man.floors.length)]);
@@ -120,7 +132,7 @@ function spawnFoe(type, opts = {}) {
   if (opts.boss) { const B = GD.BOSS; Object.assign(f, { boss: true, hp: B.hp * (1 + G.t / 600), maxhp: B.hp * (1 + G.t / 600), spd: B.spd, dmg: B.dmg, xp: B.xp, r: B.r, scale: B.scale, mass: 50, sheetTint: B.tint }); }
   G.foes.push(f); return f;
 }
-function zoomNow() { return opts.zoom * DPR * SPR; }
+function zoomNow() { return O.zoom * DPR * SPR; }
 
 function director(dt) {
   const t = G.t;
@@ -137,7 +149,7 @@ function director(dt) {
   }
   if (!G.bossSpawned && t >= GD.BOSS_AT) {
     G.bossSpawned = true; const b = spawnFoe(GD.BOSS.base, { boss: true }); G.boss = b;
-    $('bossName').textContent = GD.BOSS.name; $('bossBar').classList.remove('hide'); banner('¡' + GD.BOSS.name + '!'); G.shake = 0.6;
+    $('bossName').textContent = GD.BOSS.name; $('bossBar').classList.remove('hide'); banner('¡' + GD.BOSS.name + '!'); G.shake = 0.6; OPC.vibrar(250); AUDIO.sfx('jefe', 'monstruos'); AUDIO.tema('jefe');
   }
 }
 
@@ -154,15 +166,15 @@ function hurtFoe(f, dmg, src, kb = 0, fromX, fromY) {
   let crit = Math.random() < G.st.crit; dmg *= G.st.dmg * (crit ? G.st.critMul : 1);
   f.hp -= dmg; f.flash = 0.09; G.dmgBy[src] = (G.dmgBy[src] || 0) + dmg;
   if (kb && !f.boss) { const dx = f.x - fromX, dy = f.y - fromY, l = Math.hypot(dx, dy) || 1; f.kx += dx / l * kb / f.mass; f.ky += dy / l * kb / f.mass; }
-  if (opts.nums && G.nums.length < 160) G.nums.push({ x: f.x + rnd(-8, 8), y: f.y, z: 60 * f.scale, v: Math.round(dmg), t: 0, crit });
+  if (O.numeros && G.nums.length < 160) G.nums.push({ x: f.x + rnd(-8, 8), y: f.y, z: 60 * f.scale, v: Math.round(dmg), t: 0, crit });
   if (f.hp <= 0) killFoe(f);
 }
 function killFoe(f) {
-  f.dead = 1; f.at = 0; f.anim = 'death'; G.kills++;
+  f.dead = 1; f.at = 0; f.anim = 'death'; G.kills++; AUDIO.sfx('muerte_' + f.type, 'monstruos', 0.8);
   dropOrb(f.x, f.y, f.xp);
   if (f.elite || f.boss) { G.orbs.push({ x: f.x + 20, y: f.y, v: 0, kind: 'potion' }); G.gold += f.boss ? 250 : 25; }
   else if (Math.random() < 0.02) G.gold += 1 + Math.floor(Math.random() * 3);
-  if (f.boss) { G.bossDead = true; $('bossBar').classList.add('hide'); G.shake = 0.8; setTimeout(() => victory(), 1600); }
+  if (f.boss) { G.bossDead = true; G.winAt = G.t + 1.6; $('bossBar').classList.add('hide'); G.shake = 0.8; }
 }
 function dropOrb(x, y, v) {
   if (G.orbs.length > 420) { // merge into a nearby orb to keep counts down
@@ -195,7 +207,7 @@ function updateSkills(dt) {
       P.dir = dirOf(tgt.x - P.x, tgt.y - P.y); P.anim = 'attack'; P.at = 0;
       P.arate = man.chars.hero_soldier.anims.attack.frames / man.chars.hero_soldier.anims.attack.fps / Math.min(eCd, 0.8);
       const R = 125 * (eL >= 3 ? 1.2 : 1) * s.area, dmg = 20 * (eL >= 2 ? 1.25 : 1) * (eL >= 5 ? 1.3 : 1);
-      setTimeout(() => G && swing(ang, R, dmg, eL >= 6), 120);
+      setTimeout(() => G && swing(ang, R, dmg, eL >= 6), 120); AUDIO.sfx('espada');
     }
   }
   // ---- forcewave
@@ -206,7 +218,7 @@ function updateSkills(dt) {
       const tgt = nearest(P.x, P.y, 600); const base = tgt ? Math.atan2(tgt.y - P.y, tgt.x - P.x) : Math.atan2(Math.cos(P.dir * Math.PI / 4), Math.sin(P.dir * Math.PI / 4));
       const angs = [base]; if (L >= 4) angs.push(base + Math.PI); if (L >= 6) angs.push(base - 0.5, base + 0.5, base + Math.PI - 0.5);
       const dmg = 32 * (L >= 2 ? 1.3 : 1) * (L >= 5 ? 1.3 : 1), range = 520 * (L >= 5 ? 1.3 : 1);
-      for (const a of angs) G.waves.push({ x: P.x, y: P.y, a, d: 0, range, w: 70 * s.area, dmg, hit: new Set() });
+      AUDIO.sfx('onda'); for (const a of angs) G.waves.push({ x: P.x, y: P.y, a, d: 0, range, w: 70 * s.area, dmg, hit: new Set() });
     }
   }
   // ---- blade barrier
@@ -234,7 +246,7 @@ function updateSkills(dt) {
     if (c.grito <= 0) {
       c.grito = 6.5 * (L >= 4 ? 0.8 : 1) * s.cd;
       const R = 210 * (L >= 2 ? 1.2 : 1) * (L >= 6 ? 1.3 : 1) * s.area, dmg = 22 * (L >= 3 ? 1.3 : 1) * (L >= 6 ? 1.3 : 1);
-      G.fx.push({ k: 'ring', x: P.x, y: P.y, r: R, t: 0, life: 0.45, col: '255,120,70' }); G.shake = Math.max(G.shake, 0.18);
+      G.fx.push({ k: 'ring', x: P.x, y: P.y, r: R, t: 0, life: 0.45, col: '255,120,70' }); G.shake = Math.max(G.shake, 0.18); AUDIO.sfx('grito');
       query(P.x, P.y, R, f => { if (f.dead || (f.x - P.x) ** 2 + (f.y - P.y) ** 2 > R * R) return; hurtFoe(f, dmg, 'grito', 260, P.x, P.y); f.slow = 2.2; if (L >= 5) f.stun = 1; });
     }
   }
@@ -256,7 +268,7 @@ function swing(ang, R, dmg, behind) {
 }
 function fireBurst(x, y, L) {
   const R = 80 * (L >= 4 ? 1.25 : 1) * G.st.area, dmg = 26 * (L >= 3 ? 1.35 : 1);
-  G.fx.push({ k: 'fire', x, y, r: R, t: 0, life: 0.5 });
+  G.fx.push({ k: 'fire', x, y, r: R, t: 0, life: 0.5 }); AUDIO.sfx('fuego');
   query(x, y, R, f => { if (!f.dead && (f.x - x) ** 2 + (f.y - y) ** 2 < R * R) hurtFoe(f, dmg, 'fuego', 30, x, y); });
   if (L >= 6) G.fx.push({ k: 'burn', x, y, r: R * 0.8, t: 0, life: 2.5, tick: 0 });
 }
@@ -264,7 +276,7 @@ function startDash(tgt, again) {
   const P = G.P, L = lv('blitz'); const dx = tgt.x - P.x, dy = tgt.y - P.y, l = Math.hypot(dx, dy) || 1;
   const dist = Math.min(l + 80, 480 * (L >= 4 ? 1.4 : 1));
   P.dash = { vx: dx / l, vy: dy / l, left: dist, hit: new Set(), dmg: 55 * (L >= 2 ? 1.3 : 1) * (L >= 5 ? 1.3 : 1), again };
-  P.dir = dirOf(dx, dy); P.anim = 'run'; P.inv = 0.5;
+  P.dir = dirOf(dx, dy); P.anim = 'run'; P.inv = 0.5; AUDIO.sfx('blitz');
 }
 function breakProp(p) {
   p.hp = 0; G.fx.push({ k: 'debris', x: p.x, y: p.y, t: 0, life: 0.6, parts: Array.from({ length: 10 }, () => ({ a: rnd(0, 6.28), s: rnd(60, 180), z: rnd(80, 200) })) });
@@ -277,6 +289,7 @@ function breakProp(p) {
 // ---------------------------------------------------------------- update
 function update(dt) {
   G.t += dt; const P = G.P, s = G.st;
+  if (G.winAt && G.t >= G.winAt && !G.endless) { G.winAt = 0; victory(); return; }
   director(dt); buildGrid();
 
   // player movement
@@ -323,7 +336,8 @@ function update(dt) {
     if (d > reach) { f.x += dx / d * spd * dt; f.y += dy / d * spd * dt; if (f.anim !== 'run' && (f.anim !== 'attack' || f.atk < 0.2)) { f.anim = 'run'; } }
     else if (f.atk <= 0) {
       f.atk = f.boss ? 1.2 : 0.9; f.anim = 'attack'; f.at = 0;
-      if (P.inv <= 0) { const dmg = f.dmg * (1 - s.armor); P.hp -= dmg; P.hurt = 0.15; G.shake = Math.max(G.shake, f.boss ? 0.3 : 0.08);
+      AUDIO.sfx('ataque_' + f.type, 'monstruos', 0.7);
+      if (P.inv <= 0) { const dmg = f.dmg * (1 - s.armor); P.hp -= dmg; P.hurt = 0.15; OPC.vibrar(f.boss ? 70 : 25); AUDIO.sfx('herido', 'efectos'); G.shake = Math.max(G.shake, f.boss ? 0.3 : 0.08);
         if (P.hp <= 0) { P.hp = 0; die(); return; } }
     }
     f.dir = dirOf(dx, dy);
@@ -333,7 +347,7 @@ function update(dt) {
     // despawn far stragglers (respawn around)
     if (!f.boss && d > 1800) { const a = rnd(0, 6.28), r = 900; f.x = P.x + Math.cos(a) * r; f.y = P.y + Math.sin(a) * r; }
   }
-  G.foes = G.foes.filter(f => !f.dead || f.at < 3.2);
+  G.foes = G.foes.filter(f => !f.dead || (O.cadaveres && f.at < 3.2));
 
   // orbs
   const pr = s.pickup;
@@ -343,7 +357,7 @@ function update(dt) {
     if (d < P.r + 10) {
       o.got = true;
       if (o.kind === 'xp') gainXp(o.v);
-      else if (o.kind === 'potion') { P.hp = Math.min(P.maxhp, P.hp + P.maxhp * 0.35); G.fx.push({ k: 'ring', x: P.x, y: P.y, r: 70, t: 0, life: 0.4, col: '255,80,80' }); }
+      else if (o.kind === 'potion') { AUDIO.sfx('pocion', 'interfaz'); P.hp = Math.min(P.maxhp, P.hp + P.maxhp * 0.35); G.fx.push({ k: 'ring', x: P.x, y: P.y, r: 70, t: 0, life: 0.4, col: '255,80,80' }); }
       else if (o.kind === 'magnet') { for (const q of G.orbs) if (q.kind === 'xp') q.pull = true; G.fx.push({ k: 'ring', x: P.x, y: P.y, r: 260, t: 0, life: 0.5, col: '120,180,255' }); }
     }
   }
@@ -359,6 +373,7 @@ function update(dt) {
     if (e.k === 'burn') { e.tick -= dt; if (e.tick <= 0) { e.tick = 0.4; query(e.x, e.y, e.r, f => { if (!f.dead && (f.x - e.x) ** 2 + (f.y - e.y) ** 2 < e.r * e.r) hurtFoe(f, 8, 'fuego', 0); }); } }
   }
   G.fx = G.fx.filter(e => e.t < e.life);
+  if (G.fx.length > OPC.maxEfectos()) G.fx.splice(0, G.fx.length - OPC.maxEfectos());
   for (const n of G.nums) { n.t += dt; n.z += 50 * dt; }
   G.nums = G.nums.filter(n => n.t < 0.75);
   G.shake = Math.max(0, G.shake - dt);
@@ -369,7 +384,7 @@ function update(dt) {
 function gainXp(v) {
   G.xp += v;
   while (G.xp >= G.xpNext) { G.xp -= G.xpNext; G.level++; G.xpNext = Math.round(5 + G.level * 4 + Math.pow(G.level, 1.6)); G.pendingLv++; }
-  if (G.pendingLv && state === 'play') openLevelUp();
+  if (G.pendingLv && state === 'play') { OPC.vibrar(60); AUDIO.sfx('nivel', 'interfaz'); openLevelUp(); }
 }
 
 // ---------------------------------------------------------------- level-up
@@ -387,7 +402,7 @@ function openLevelUp() {
   state = 'levelup'; endJoyForce();
   const box = $('choices'); box.innerHTML = '';
   for (const c of choicesFor()) {
-    const b = document.createElement('button'); b.className = 'choice';
+    const b = document.createElement('button'); b.className = 'choice'; b.dataset.k = c.k;
     const desc = c.t === 'sk' ? c.d.desc[c.L] : c.t === 'pa' ? c.d.desc : (c.k === 'heal' ? 'Recupera toda la vida' : '+50 de oro');
     const ic = document.createElement('div'); ic.className = 'ic'; ic.style.background = c.d.color; ic.textContent = c.d.icon;
     const tx = document.createElement('div');
@@ -395,7 +410,7 @@ function openLevelUp() {
     const tag = document.createElement('span'); tag.className = c.L ? 'lv' : 'new'; tag.textContent = c.t === 'x' ? '' : c.L ? `Nv ${c.L} → ${c.L + 1}` : (c.t === 'pa' ? 'pasiva nueva' : 'nueva'); tx.appendChild(tag);
     const p = document.createElement('p'); p.textContent = desc; tx.appendChild(p);
     b.append(ic, tx);
-    b.onclick = () => { applyChoice(c); };
+    b.onclick = () => { AUDIO.sfx('elegir', 'interfaz'); applyChoice(c); };
     box.appendChild(b);
   }
   $('levelup').classList.remove('hide');
@@ -413,15 +428,17 @@ function renderSkillHud() {
   for (const [k, L] of Object.entries(G.sk)) { const s = document.createElement('span'); s.className = 'sk'; s.textContent = GD.SKILLS[k].icon + ' ' + L; s.title = GD.SKILLS[k].name; box.appendChild(s); }
   for (const [k, L] of Object.entries(G.pa)) { const s = document.createElement('span'); s.className = 'sk p'; s.textContent = GD.PASSIVES[k].icon + ' ' + L; box.appendChild(s); }
 }
-function endJoyForce() { joy.id = null; joy.x = joy.y = 0; JB.classList.add('hide'); }
+function endJoyForce() { joy.id = null; joy.x = joy.y = 0; JK.style.transform = ''; JB.classList.add('hide'); }
 
 // ---------------------------------------------------------------- draw
 let banners = [];
 function banner(txt) { banners.push({ txt, t: 0 }); }
+let frameDt = 1 / 60;
 function draw() {
   const Z = zoomNow(), P = G.P;
   G.cam.x += (P.x - G.cam.x) * 0.2; G.cam.y += (P.y - G.cam.y) * 0.2;
-  const shx = G.shake ? rnd(-1, 1) * G.shake * 18 * DPR : 0, shy = G.shake ? rnd(-1, 1) * G.shake * 18 * DPR : 0;
+  const shk = O.temblor ? G.shake : 0;
+  const shx = shk ? rnd(-1, 1) * shk * 18 * DPR : 0, shy = shk ? rnd(-1, 1) * shk * 18 * DPR : 0;
   const ox = W / 2 - G.cam.x * Z + shx, oy = H / 2 - G.cam.y * SQ * Z + shy;
   const sx = x => ox + x * Z, sy = y => oy + y * SQ * Z;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -467,7 +484,7 @@ function draw() {
     const fr = frameOf(ad, f.at); const [cw, ch] = m.cell, [ax, ay] = m.anchor;
     if (f.dead) ctx.globalAlpha = f.at > 2.2 ? Math.max(0, 1 - (f.at - 2.2)) : 1;
     else shadow(x, y, f.r * 1.1 * zs);
-    if (f.elite || f.boss) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, f.r * 2 * zs); g.addColorStop(0, f.boss ? 'rgba(170,60,255,.35)' : 'rgba(255,190,80,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, f.r * 2 * zs, f.r * 2 * zs * SQ, 0, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+    if ((f.elite || f.boss) && O.efectos !== 'reducidos') { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, f.r * 2 * zs); g.addColorStop(0, f.boss ? 'rgba(170,60,255,.35)' : 'rgba(255,190,80,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, f.r * 2 * zs, f.r * 2 * zs * SQ, 0, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
     ctx.drawImage(img, fr * cw, f.dir * ch, cw, ch, x - ax * sc, y - ay * sc, cw * sc, ch * sc);
     if (f.flash > 0) { ctx.globalAlpha = 0.55; ctx.drawImage(flashSheet(key), fr * cw, f.dir * ch, cw, ch, x - ax * sc, y - ay * sc, cw * sc, ch * sc); }
     ctx.globalAlpha = 1;
@@ -500,21 +517,21 @@ function draw() {
   ctx.globalCompositeOperation = 'source-over';
 
   // damage numbers
-  if (opts.nums) { ctx.textAlign = 'center'; for (const n of G.nums) { const a = 1 - n.t / 0.75; ctx.globalAlpha = a;
+  if (O.numeros) { ctx.textAlign = 'center'; for (const n of G.nums) { const a = 1 - n.t / 0.75; ctx.globalAlpha = a;
       ctx.font = `${n.crit ? 'bold ' : ''}${(n.crit ? 17 : 13) * DPR}px Georgia`; ctx.fillStyle = '#000'; const x = sx(n.x), y = sy(n.y) - n.z * Z;
       ctx.fillText(n.v, x + 1.5 * DPR, y + 1.5 * DPR); ctx.fillStyle = n.gold ? '#f3d27a' : n.crit ? '#ffd24a' : '#f4ead8'; ctx.fillText(n.v, x, y); } ctx.globalAlpha = 1; }
 
   // vignette + hurt flash
-  const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.72);
-  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, P.hurt > 0 ? 'rgba(120,0,0,.65)' : 'rgba(0,0,0,.62)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (O.luz || P.hurt > 0) { const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.72);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, P.hurt > 0 ? 'rgba(120,0,0,.65)' : 'rgba(0,0,0,.62)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 
   // banners
-  for (const b of banners) b.t += 1 / 60;
+  for (const b of banners) b.t += frameDt;
   banners = banners.filter(b => b.t < 3);
   if (banners.length) { const b = banners[0], a = Math.min(1, b.t * 3, (3 - b.t) * 2); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.font = `${20 * DPR}px Georgia`;
     ctx.fillStyle = '#000'; ctx.fillText(b.txt, W / 2 + 2, H * 0.28 + 2); ctx.fillStyle = '#f0c870'; ctx.fillText(b.txt, W / 2, H * 0.28); ctx.globalAlpha = 1; }
 }
-function shadow(x, y, r) { ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * SQ * 0.55, 0, 0, 7); ctx.fill(); }
+function shadow(x, y, r) { if (!O.sombras) return; ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * SQ * 0.55, 0, 0, 7); ctx.fill(); }
 function drawHero(x, y, zs) {
   const P = G.P, m = man.chars.hero_soldier, ad = m.anims[P.anim]; const key = 'hero_soldier:' + P.anim; const img = IM[key];
   const fr = frameOf(ad, P.at * P.arate); const [cw, ch] = m.cell, [ax, ay] = m.anchor;
@@ -522,8 +539,8 @@ function drawHero(x, y, zs) {
   ctx.strokeStyle = 'rgba(216,180,106,.10)'; ctx.lineWidth = 1.5 * DPR; ctx.beginPath(); ctx.ellipse(x, y, G.st.pickup * zs, G.st.pickup * zs * SQ, 0, 0, 7); ctx.stroke();
   shadow(x, y, 28 * zs);
   // player light
-  ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y - 40 * zs, 0, x, y - 40 * zs, 260 * zs); g.addColorStop(0, 'rgba(255,200,130,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g; ctx.fillRect(x - 260 * zs, y - 300 * zs, 520 * zs, 520 * zs); ctx.globalCompositeOperation = 'source-over';
+  if (O.luz) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y - 40 * zs, 0, x, y - 40 * zs, 260 * zs); g.addColorStop(0, 'rgba(255,200,130,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - 260 * zs, y - 300 * zs, 520 * zs, 520 * zs); ctx.globalCompositeOperation = 'source-over'; }
   if (P.inv > 0 && P.dash == null && Math.floor(G.t * 20) % 2) ctx.globalAlpha = 0.5;
   ctx.drawImage(img, fr * cw, P.dir * ch, cw, ch, x - ax * zs, y - ay * zs, cw * zs, ch * zs);
   if (P.hurt > 0) { ctx.globalAlpha = 0.6; ctx.drawImage(tinted(key, [255, 60, 60], 1), fr * cw, P.dir * ch, cw, ch, x - ax * zs, y - ay * zs, cw * zs, ch * zs); }
@@ -538,17 +555,17 @@ function hud(dt, fps) {
   $('hpFill').style.width = (P.hp / P.maxhp * 100) + '%'; $('hpTxt').textContent = Math.ceil(P.hp) + '/' + P.maxhp;
   $('xpFill').style.width = (G.xp / G.xpNext * 100) + '%'; $('lvl').textContent = 'Nv ' + G.level;
   $('timer').textContent = fmt(G.t); $('kills').textContent = G.kills; $('gold').textContent = G.gold;
-  $('fps').textContent = opts.fps ? `${fps.toFixed(0)} FPS · ${G.foes.length} enemigos` : '';
+  $('fps').textContent = O.verFps ? `${fps.toFixed(0)} FPS · ${G.foes.length} enemigos` : '';
 }
 
 // ---------------------------------------------------------------- flow
 function show(id, on) { $(id).classList.toggle('hide', !on); }
 function start() {
-  newGame(); state = 'play'; show('menu', false); show('over', false); show('hud', true); show('bossBar', false); banners = []; banner('Sobrevive');
+  newGame(); state = 'play'; joyEstilo(); AUDIO.tema('combate'); show('menu', false); show('over', false); show('hud', true); show('bossBar', false); banners = []; banner('Sobrevive');
   last = performance.now();
 }
 function die() {
-  state = 'over'; endJoyForce(); G.P.anim = 'death'; G.P.at = 0; G.P.arate = 1;
+  state = 'over'; endJoyForce(); OPC.vibrar(300); AUDIO.sfx('muerte_heroe'); G.P.anim = 'death'; G.P.at = 0; G.P.arate = 1;
   setTimeout(() => results(false), 1400);
   state = 'dying';
 }
@@ -569,17 +586,30 @@ function togglePause() {
     for (const [k, L] of Object.entries(G.sk)) { const s = document.createElement('span'); s.className = 'sk'; s.textContent = GD.SKILLS[k].name + ' ' + L; ps.appendChild(s); }
     for (const [k, L] of Object.entries(G.pa)) { const s = document.createElement('span'); s.className = 'sk p'; s.textContent = GD.PASSIVES[k].name + ' ' + L; ps.appendChild(s); }
     show('pause', true); }
-  else if (state === 'pause') { state = 'play'; show('pause', false); last = performance.now(); }
+  else if (state === 'pause') { if (UIOPC.abierta) { UIOPC.cerrar(); return; } state = 'play'; show('pause', false); joyEstilo(); last = performance.now(); }
 }
 $('bStart').onclick = start; $('bRetry').onclick = start;
-$('bMenu').onclick = () => { show('over', false); show('hud', false); show('menu', true); state = 'menu'; updateBest(); };
+$('bMenu').onclick = () => toMenu();
+function toMenu() { show('over', false); show('pause', false); show('hud', false); show('menu', true); state = 'menu'; endJoyForce(); updateBest(); AUDIO.tema('menu'); }
+$('bMenuOpc').onclick = () => UIOPC.abrir(() => {});
+$('bPauseOpc').onclick = () => { show('pause', false); UIOPC.abrir(() => show('pause', true)); };
+$('bSalir').onclick = () => { $('salirWeb').textContent = NATIVO ? 'Tus récords y opciones quedan guardados.' : 'En el navegador, cierra la pestaña para salir.'; show('salir', true); };
+$('bSalirNo').onclick = () => show('salir', false);
+$('bSalirSi').onclick = () => { try { if (NATIVO && NATIVO.salir) return NATIVO.salir(); } catch (e) { /* nada */ } window.close(); show('salir', false); };
 $('bQuit').onclick = () => { show('pause', false); results(false); };
 $('bResume').onclick = togglePause; $('bPause').onclick = togglePause;
-$('bEndless').onclick = () => { G.endless = true; show('over', false); state = 'play'; banner('Modo sin fin'); last = performance.now(); };
-$('optZoom').oninput = e => { opts.zoom = +e.target.value; store.set('zoom', opts.zoom); };
-$('optFps').onchange = e => { opts.fps = e.target.checked; store.set('fps', opts.fps); };
-$('optNums').onchange = e => { opts.nums = e.target.checked; store.set('nums', opts.nums); };
+$('bEndless').onclick = () => { G.endless = true; show('over', false); state = 'play'; joyEstilo(); banner('Modo sin fin'); last = performance.now(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
+// Android: botón atrás (lo pregunta MainActivity) y minimizar
+window.psBack = () => {
+  if (UIOPC.abierta) { UIOPC.cerrar(); return 'ok'; }
+  if (!$('salir').classList.contains('hide')) { show('salir', false); return 'ok'; }
+  if (state === 'play' || state === 'pause') { togglePause(); return 'ok'; }
+  if (state === 'levelup') return 'ok';
+  if (state === 'over') { toMenu(); return 'ok'; }
+  return 'exit';
+};
+window.juegoSilencio = si => { if (!si || !O.fondo) AUDIO.silencio(si); if (si && state === 'play') togglePause(); };
 function updateBest() { const b = store.get('best', 0); $('best').textContent = b ? 'Mejor tiempo: ' + fmt(b) : ''; }
 
 // menu hero preview
@@ -591,15 +621,17 @@ function menuHero(dt) { mt += dt; const m = man.chars.hero_soldier, ad = m.anims
 // ---------------------------------------------------------------- loop
 let last = performance.now(), fps = 60;
 function loop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; fps = fps * 0.95 + (1 / Math.max(dt, 1e-4)) * 0.05;
+  requestAnimationFrame(loop);
+  const lim = OPC.limiteFps(); if (lim && now - last < 1000 / lim - 2) return;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; frameDt = dt; fps = fps * 0.95 + (1 / Math.max(dt, 1e-4)) * 0.05;
   if (state === 'play') { update(dt); }
   else if (state === 'dying') { G.P.at += dt; for (const f of G.foes) f.at += dt; }
   if (G && state !== 'menu' && state !== 'load') { draw(); hud(dt, fps); }
   else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0e0c09'; ctx.fillRect(0, 0, W, H); }
   if (state === 'menu') menuHero(dt);
-  requestAnimationFrame(loop);
 }
-show('loading', false); state = 'menu'; updateBest();
-if (location.hash === '#debug') window.GDdbg = { get G() { return G; }, warp(t) { G.t = t; G.nextHorde = Math.ceil(t / 60) * 60; }, lv(k) { G.sk[k] = (G.sk[k] || 0) + 1; recalc(); } };
+AUDIO.usar(man); show('loading', false); state = 'menu'; updateBest(); joyEstilo(); AUDIO.tema('menu');
+try { if (NATIVO && NATIVO.updBooted) NATIVO.updBooted(); } catch (e) { /* nada */ }   // el actualizador sabe que esta versión arrancó bien
+if (location.hash === '#debug') window.GDdbg = { get G() { return G; }, warp(t) { G.t = t; G.nextHorde = Math.ceil(t / 60) * 60; }, lv(k) { G.sk[k] = (G.sk[k] || 0) + 1; recalc(); }, spawn(t, n = 1, d = 40) { for (let i = 0; i < n; i++) spawnFoe(t, { dist: d }); } };
 requestAnimationFrame(loop);
 })();
