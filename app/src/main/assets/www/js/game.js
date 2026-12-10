@@ -24,7 +24,9 @@ const jobs = [];
 for (const [c, m] of Object.entries(man.chars)) for (const [a, d] of Object.entries(m.anims)) jobs.push(load(c + ':' + a, BASE + 'chars/' + d.file));
 for (const f of man.floors) jobs.push(load('floor:' + f, BASE + 'floors/' + f));
 for (const [p, d] of Object.entries(man.props || {})) jobs.push(load('prop:' + p, BASE + 'props/' + d.file));
+for (const [p, d] of Object.entries(man.scenery || {})) jobs.push(load('scen:' + p, BASE + 'scenery/' + d.file));
 await Promise.all(jobs);
+ESCENARIO.iniciar(man, IM, SQ);
 
 // tinted copies of a sprite sheet (elites, boss)
 const tintCache = {};
@@ -93,31 +95,33 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 let state = 'load', G = null;
 
 function newGame() {
-  makeFloor(man.floors[Math.floor(Math.random() * man.floors.length)]);
+  const piso = man.floors[Math.floor(Math.random() * man.floors.length)];
+  makeFloor(piso); ESCENARIO.nueva((Math.random() * 1e9) | 0, man.floors, piso);
   G = {
     t: 0, kills: 0, gold: 0, level: 1, xp: 0, xpNext: 5, pendingLv: 0, endless: false, bossSpawned: false, bossDead: false,
     P: { x: 0, y: 0, r: 22, hp: 100, maxhp: 100, dir: 0, anim: 'idle', at: 0, arate: 1, inv: 0, hurt: 0, dash: null },
     st: { dmg: 1, cd: 1, area: 1, crit: 0.05, critMul: 1.8, spd: 230, pickup: 90, armor: 0, regen: 0.2 },
     sk: { espada: 1 }, pa: {}, cool: { espada: 0.3, onda: 1.5, blitz: 3, grito: 4 },
     foes: [], orbs: [], fx: [], nums: [], props: [], waves: [], blades: 0, bladeHits: new Map(),
-    dmgBy: {}, spawnAcc: 0, nextHorde: 60, nextProp: 0, cam: { x: 0, y: 0 }, shake: 0,
+    dmgBy: {}, killsBy: {}, meta: GUARDADO.meta(), revivido: false, spawnAcc: 0, nextHorde: 60, nextProp: 0, cam: { x: 0, y: 0 }, shake: 0,
   };
-  recalc();
+  G.P.maxhp = 0; recalc(); G.P.hp = G.P.maxhp;
   for (let i = 0; i < 10; i++) spawnProp(true);
 }
 
 function recalc() {
   const s = G.st, pa = G.pa, P = G.P;
   const oldMax = P.maxhp;
-  P.maxhp = Math.round(100 * (1 + 0.2 * (pa.acond || 0)));
+  const M = G.meta;
+  P.maxhp = Math.round(100 * (1 + 0.2 * (pa.acond || 0) + M.vida));
   if (P.maxhp > oldMax) P.hp += P.maxhp - oldMax;
-  s.armor = 0.07 * (pa.menhir || 0);
-  s.dmg = 1 + 0.12 * (pa.veter || 0);
+  s.armor = Math.min(0.8, 0.07 * (pa.menhir || 0) + M.armor);
+  s.dmg = 1 + 0.12 * (pa.veter || 0) + M.dmg;
   s.cd = Math.pow(0.92, pa.mando || 0);
   s.crit = 0.05 + 0.06 * (pa.conde || 0);
-  s.spd = 230 * (1 + 0.08 * (pa.marcha || 0));
-  s.pickup = 90 * (1 + 0.35 * (pa.rover || 0));
-  s.regen = 0.2 + 0.8 * (pa.sangre || 0);
+  s.spd = 230 * (1 + 0.08 * (pa.marcha || 0) + M.spd);
+  s.pickup = 90 * (1 + 0.35 * (pa.rover || 0) + M.pickup);
+  s.regen = 0.2 + 0.8 * (pa.sangre || 0) + M.regen;
   G.blades = G.sk.barrera ? [0, 2, 3, 3, 4, 4, 6][G.sk.barrera] : 0;
   renderSkillHud();
 }
@@ -162,7 +166,7 @@ function spawnProp(initial) {
   const k = kinds[Math.floor(Math.random() * kinds.length)];
   const ang = rnd(0, Math.PI * 2), d = initial ? rnd(200, 900) : rnd(700, 1100);
   const vr = viewR(); const dd = initial ? d : vr + rnd(80, 300);
-  G.props.push({ kind: k, x: G.P.x + Math.cos(ang) * dd, y: G.P.y + Math.sin(ang) * dd, r: 22, hp: 1 });
+  const pr = { kind: k, x: G.P.x + Math.cos(ang) * dd, y: G.P.y + Math.sin(ang) * dd, r: 22, hp: 1 }; ESCENARIO.chocar(pr, 30); G.props.push(pr);
 }
 
 // ---------------------------------------------------------------- combat
@@ -176,7 +180,7 @@ function hurtFoe(f, dmg, src, kb = 0, fromX, fromY) {
   if (f.hp <= 0) killFoe(f);
 }
 function killFoe(f) {
-  f.dead = 1; f.at = 0; f.anim = 'death'; G.kills++; AUDIO.sfx('muerte_' + f.type, 'monstruos', 0.8);
+  f.dead = 1; f.at = 0; f.anim = 'death'; G.kills++; G.killsBy[f.type] = (G.killsBy[f.type] || 0) + 1; AUDIO.sfx('muerte_' + f.type, 'monstruos', 0.8);
   dropOrb(f.x, f.y, f.xp);
   if (f.elite || f.boss) { G.orbs.push({ x: f.x + 20, y: f.y, v: 0, kind: 'potion' }); G.gold += f.boss ? 250 : 25; }
   else if (Math.random() < 0.02) G.gold += 1 + Math.floor(Math.random() * 3);
@@ -317,6 +321,7 @@ function update(dt) {
   } else if (P.anim === 'run') { P.anim = 'idle'; P.at = 0; P.arate = 1; }
   if (P.anim === 'attack' && P.at * P.arate * man.chars.hero_soldier.anims.attack.fps >= man.chars.hero_soldier.anims.attack.frames) { P.anim = l > 0.12 ? 'run' : 'idle'; P.at = 0; P.arate = 1; }
   P.at += dt; P.inv -= dt; P.hurt -= dt;
+  ESCENARIO.chocar(P, P.r * 0.8);
   P.hp = Math.min(P.maxhp, P.hp + s.regen * dt);
 
   updateSkills(dt);
@@ -348,6 +353,9 @@ function update(dt) {
       if (P.inv <= 0) { const dmg = f.dmg * (1 - s.armor); P.hp -= dmg; P.hurt = 0.15; OPC.vibrar(f.boss ? 70 : 25); AUDIO.sfx('herido', 'efectos'); G.shake = Math.max(G.shake, f.boss ? 0.3 : 0.08);
         if (P.hp <= 0) { P.hp = 0; die(); return; } }
     }
+    // obstáculos: empujar fuera y rodear hacia el héroe
+    const nrm = ESCENARIO.chocar(f, f.r * 0.8);
+    if (nrm && d > reach) { let tx = -nrm[1], ty = nrm[0]; if (tx * dx + ty * dy < 0) { tx = -tx; ty = -ty; } f.x += tx * spd * dt * 0.9; f.y += ty * spd * dt * 0.9; }
     f.dir = dirOf(dx, dy);
     // separation
     query(f.x, f.y, f.r * 2, o => { if (o === f || o.dead) return; const ex = f.x - o.x, ey = f.y - o.y, dd = ex * ex + ey * ey, rr = (f.r + o.r) * 0.85;
@@ -390,7 +398,7 @@ function update(dt) {
 }
 
 function gainXp(v) {
-  G.xp += v;
+  G.xp += v * (1 + G.meta.xp);
   while (G.xp >= G.xpNext) { G.xp -= G.xpNext; G.level++; G.xpNext = Math.round(5 + G.level * 4 + Math.pow(G.level, 1.6)); G.pendingLv++; }
   if (G.pendingLv && state === 'play') { OPC.vibrar(60); AUDIO.sfx('nivel', 'interfaz'); openLevelUp(); }
 }
@@ -455,6 +463,18 @@ function draw() {
   ctx.save(); ctx.translate(ox, oy); ctx.scale(fk, fk); ctx.fillStyle = floorPat;
   ctx.fillRect(-ox / fk, -oy / fk, W / fk, H / fk); ctx.restore();
 
+  // terreno: manchas y objetos de suelo del escenario
+  const trz = ESCENARIO.alrededor(G.cam.x, G.cam.y, viewR() + 500);
+  const sceneList = [];
+  for (const t of trz) {
+    for (const g of t.suelo) {
+      if (g.parche !== undefined) { const c = ESCENARIO.parches[g.parche]; if (!c) continue; const w = c.width * g.s * Z * 0.9, h = c.height * g.s * Z * 0.9, x = sx(g.x), y = sy(g.y);
+        if (x + w < 0 || x - w > W || y + h < 0 || y - h > H) continue; ctx.drawImage(c, x - w / 2, y - h / 2, w, h); continue; }
+      drawScen(g, sx(g.x), sy(g.y), Z, 1);
+    }
+    for (const o of t.items) { const x = sx(o.x), y = sy(o.y); if (x < -500 || x > W + 500 || y < -100 || y > H + 600) continue; sceneList.push(o); }
+  }
+
   // ground fx
   ctx.globalCompositeOperation = 'lighter';
   for (const e of G.fx) {
@@ -479,6 +499,7 @@ function draw() {
   // depth-sorted sprites
   const list = [];
   for (const p of G.props) list.push({ y: p.y, p });
+  for (const o of sceneList) list.push({ y: o.y, o });
   for (const f of G.foes) { const x = sx(f.x), y = sy(f.y); if (x < -260 || y < -260 || x > W + 260 || y > H + 300) continue; list.push({ y: f.y, f }); }
   list.push({ y: P.y, h: 1 });
   list.sort((a, b) => a.y - b.y);
@@ -487,6 +508,11 @@ function draw() {
     if (it.p) { const d = man.props[it.p.kind], img = IM['prop:' + it.p.kind]; if (!img) continue; const x = sx(it.p.x), y = sy(it.p.y);
       shadow(x, y, 22 * zs); ctx.drawImage(img, x - d.anchor[0] * zs, y - d.anchor[1] * zs, d.cell[0] * zs, d.cell[1] * zs); continue; }
     if (it.h) { drawHero(sx(P.x), sy(P.y), zs); continue; }
+    if (it.o) { const o = it.o, d = ESCENARIO.SC[o.n]; const x = sx(o.x), y = sy(o.y);
+      // árbol o ruina delante del héroe: se vuelve transparente para no taparlo
+      let a = 1; if (o.y > P.y && (o.y - P.y) * SQ < d.cell[1] * 0.85 && Math.abs(o.x - P.x) < d.cell[0] * 0.38) a = d.cell[1] > 160 ? 0.4 : 0.55;
+      if (O.sombras && o.r > 0) shadow(x, y, Math.max(o.r * 1.3, d.cell[0] * 0.18) * zs);
+      drawScen(o, x, y, zs, a); continue; }
     const f = it.f, m = man.chars[f.type], ad = m.anims[f.anim], x = sx(f.x), y = sy(f.y), sc = zs * f.scale;
     const key = f.type + ':' + f.anim; const img = f.sheetTint ? tinted(key, f.sheetTint, 1) : IM[key]; if (!img) continue;
     const fr = frameOf(ad, f.at); const [cw, ch] = m.cell, [ax, ay] = m.anchor;
@@ -524,6 +550,18 @@ function draw() {
       ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -28 * Z); ctx.lineTo(6 * Z, 0); ctx.lineTo(0, 28 * Z); ctx.lineTo(-6 * Z, 0); ctx.fill(); ctx.restore(); } }
   ctx.globalCompositeOperation = 'source-over';
 
+  // niebla baja que se mueve despacio (Opciones: luz y efectos completos)
+  if (O.luz && O.efectos !== 'reducidos') {
+    ctx.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 4; i++) {
+      const fx = ((i * 977 + G.t * (12 + i * 5)) % 1600) - 800, fy = ((i * 613) % 900) - 450;
+      const x = sx(Math.floor(G.cam.x / 1600) * 1600 + fx + (i % 2) * 800), y = sy(G.cam.y + fy), r = (420 + i * 90) * Z;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(120,125,120,.07)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
   // damage numbers
   if (O.numeros) { ctx.textAlign = 'center'; for (const n of G.nums) { const a = 1 - n.t / 0.75; ctx.globalAlpha = a;
       ctx.font = `${n.crit ? 'bold ' : ''}${(n.crit ? 17 : 13) * DPR}px Georgia`; ctx.fillStyle = '#000'; const x = sx(n.x), y = sy(n.y) - n.z * Z;
@@ -538,6 +576,13 @@ function draw() {
   banners = banners.filter(b => b.t < 3);
   if (banners.length) { const b = banners[0], a = Math.min(1, b.t * 3, (3 - b.t) * 2); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.font = `${20 * DPR}px Georgia`;
     ctx.fillStyle = '#000'; ctx.fillText(b.txt, W / 2 + 2, H * 0.28 + 2); ctx.fillStyle = '#f0c870'; ctx.fillText(b.txt, W / 2, H * 0.28); ctx.globalAlpha = 1; }
+}
+function drawScen(o, x, y, z, a) {
+  const d = ESCENARIO.SC[o.n], img = IM['scen:' + o.n]; if (!d || !img) return;
+  ctx.globalAlpha = a;
+  if (o.flip) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(img, -d.anchor[0] * z, -d.anchor[1] * z, d.cell[0] * z, d.cell[1] * z); ctx.restore(); }
+  else ctx.drawImage(img, x - d.anchor[0] * z, y - d.anchor[1] * z, d.cell[0] * z, d.cell[1] * z);
+  ctx.globalAlpha = 1;
 }
 function shadow(x, y, r) { if (!O.sombras) return; ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * SQ * 0.55, 0, 0, 7); ctx.fill(); }
 function drawHero(x, y, zs) {
@@ -573,21 +618,40 @@ function start() {
   last = performance.now();
 }
 function die() {
+  // Favor de Dreeg (Santuario): una vez por partida, revives con la mitad de la vida
+  if (G.meta.revivir && !G.revivido) {
+    G.revivido = true; const P = G.P; P.hp = P.maxhp * 0.5; P.inv = 2.5; G.shake = 0.5; OPC.vibrar(150);
+    G.fx.push({ k: 'ring', x: P.x, y: P.y, r: 320, t: 0, life: 0.7, col: '140,255,140' }); AUDIO.sfx('nivel', 'interfaz');
+    for (const f of G.foes) { if (f.dead) continue; const dx = f.x - P.x, dy = f.y - P.y, d = Math.hypot(dx, dy) || 1; if (d < 320 && !f.boss) { f.kx += dx / d * 900 / f.mass; f.ky += dy / d * 900 / f.mass; f.stun = 1; } }
+    banner('¡Favor de Dreeg: has vuelto!'); return;
+  }
   state = 'over'; endJoyForce(); OPC.vibrar(300); AUDIO.sfx('muerte_heroe'); AUDIO.remate('derrota'); AUDIO.ambiente(null); G.P.anim = 'death'; G.P.at = 0; G.P.arate = 1;
   setTimeout(() => results(false), 1400);
   state = 'dying';
 }
 function victory() { if (state !== 'play') return; state = 'over'; endJoyForce(); AUDIO.remate('victoria'); AUDIO.ambiente(null); results(true); }
+// guarda lo nuevo desde el último guardado (la victoria guarda y el modo sin fin suma después lo que falte)
+function guardarPartida(win) {
+  const a = G.guardado || { t: 0, kills: 0, gold: 0, killsBy: {} };
+  const bajasPorTipo = {}; for (const [k, n] of Object.entries(G.killsBy)) bajasPorTipo[k] = n - (a.killsBy[k] || 0);
+  const oro = Math.round((G.gold - a.gold) * (1 + G.meta.oro));
+  const rec = GUARDADO.finPartida({ tiempo: G.t - a.t, oro, victoria: win && !G.guardado, bajasPorTipo, nivel: G.level, bajas: G.kills });
+  if (G.t > GUARDADO.datos.records.tiempo) { GUARDADO.datos.records.tiempo = G.t; GUARDADO.guardar(); }
+  G.guardado = { t: G.t, kills: G.kills, gold: G.gold, killsBy: Object.assign({}, G.killsBy) };
+  return { oro, rec };
+}
 function results(win) {
   state = 'over';
-  const best = store.get('best', 0); if (G.t > best) store.set('best', G.t);
+  const { oro, rec } = guardarPartida(win);
   $('overTitle').textContent = win ? '¡Victoria!' : 'Has caído';
   const st = $('overStats'); st.innerHTML = '';
-  for (const [v, l] of [[fmt(G.t), 'tiempo'], [G.level, 'nivel'], [G.kills, 'bajas'], [G.gold, 'oro']]) { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = v; const s = document.createElement('small'); s.textContent = l; d.append(b, s); st.appendChild(d); }
+  for (const [v, l, k] of [[fmt(G.t), 'tiempo', 'tiempo'], [G.level, 'nivel', 'nivel'], [G.kills, 'bajas', 'bajas'], ['+' + oro, 'oro al Santuario', '']]) {
+    const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = v; const s = document.createElement('small'); s.textContent = l + (k && rec.includes(k) ? ' · ¡récord!' : '');
+    if (k && rec.includes(k)) d.classList.add('rec'); d.append(b, s); st.appendChild(d); }
   const tb = $('dmgTable'); tb.innerHTML = ''; const tot = Object.values(G.dmgBy).reduce((a, b) => a + b, 0) || 1;
   for (const [k, v] of Object.entries(G.dmgBy).sort((a, b) => b[1] - a[1])) { const tr = document.createElement('tr'); const a = document.createElement('td'); a.textContent = GD.SKILLS[k].name + ' (Nv ' + (G.sk[k] || 0) + ')';
     const bar = document.createElement('div'); bar.className = 'bar'; bar.style.width = (v / tot * 100) + '%'; a.appendChild(bar); const b = document.createElement('td'); b.textContent = Math.round(v).toLocaleString('es'); tr.append(a, b); tb.appendChild(tr); }
-  show('bEndless', win); show('over', true);
+  show('bEndless', win && !G.endless); show('over', true);
 }
 function togglePause() {
   if (state === 'play') { state = 'pause'; endJoyForce(); const ps = $('pauseSkills'); ps.innerHTML = '';
@@ -618,7 +682,50 @@ window.psBack = () => {
   return 'exit';
 };
 window.juegoSilencio = si => { if (!si || !O.fondo) AUDIO.silencio(si); if (si && state === 'play') togglePause(); };
-function updateBest() { const b = store.get('best', 0); $('best').textContent = b ? 'Mejor tiempo: ' + fmt(b) : ''; }
+function updateBest() { const d = GUARDADO.datos; $('best').textContent = (d.records.tiempo ? 'Mejor tiempo: ' + fmt(d.records.tiempo) + ' · ' : '') + d.oro.toLocaleString('es') + ' de oro'; }
+
+// ---------------------------------------------------------------- Santuario y Registro
+function santuario() {
+  const d = GUARDADO.datos; $('santOro').textContent = d.oro.toLocaleString('es');
+  const box = $('santLista'); box.innerHTML = '';
+  for (const [k, s] of Object.entries(GD.SHOP)) {
+    const L = GUARDADO.nivel(k), max = L >= s.max, p = GUARDADO.precio(k);
+    const b = document.createElement('button'); b.className = 'choice shop'; b.disabled = max || d.oro < p; b.dataset.k = k;
+    const ic = document.createElement('div'); ic.className = 'ic'; ic.style.background = s.color; ic.textContent = s.icon;
+    const tx = document.createElement('div'); const nm = document.createElement('b'); nm.textContent = s.name; tx.appendChild(nm);
+    const lv = document.createElement('span'); lv.className = 'lv'; lv.textContent = s.max > 1 ? `Nv ${L}/${s.max}` : (L ? 'obtenido' : ''); tx.appendChild(lv);
+    const ds = document.createElement('p'); ds.textContent = s.desc; tx.appendChild(ds);
+    const pr = document.createElement('span'); pr.className = 'precio'; pr.textContent = max ? 'máximo' : p.toLocaleString('es') + ' oro';
+    b.append(ic, tx, pr);
+    b.onclick = () => { if (GUARDADO.comprar(k)) { AUDIO.sfx('oro', 'interfaz'); santuario(); updateBest(); } };
+    box.appendChild(b);
+  }
+  show('santuario', true);
+}
+$('bSant').onclick = santuario; $('bSantVolver').onclick = () => show('santuario', false);
+$('bSantReset').onclick = () => { GUARDADO.reembolsar(); santuario(); updateBest(); };
+function registro() {
+  const d = GUARDADO.datos, box = $('regDatos'); box.innerHTML = '';
+  const filas = [['Mejor tiempo', fmt(d.records.tiempo)], ['Nivel más alto', d.records.nivel], ['Más bajas en una partida', d.records.bajas],
+    ['Partidas', d.total.partidas], ['Victorias', d.total.victorias], ['Tiempo jugado', fmt(d.total.tiempo)], ['Oro ganado', d.total.oroGanado.toLocaleString('es')]];
+  for (const [t, n] of Object.entries(d.total.bajas).sort((a, b) => b[1] - a[1])) filas.push([(GD.ENEMIES[t] ? GD.ENEMIES[t].name : t) + ' derrotados', n.toLocaleString('es')]);
+  for (const [a, b] of filas) { const tr = document.createElement('tr'); const x = document.createElement('td'); x.textContent = a; const y = document.createElement('td'); y.textContent = b; tr.append(x, y); box.appendChild(tr); }
+  $('regMsg').textContent = '';
+  show('registro', true);
+}
+$('bReg').onclick = registro; $('bRegVolver').onclick = () => show('registro', false);
+// respaldo: en la APK con el selector de archivos de Android; en el navegador, descarga y archivo
+window.guardadoExportado = ok => { $('regMsg').textContent = ok ? 'Respaldo guardado.' : 'No se guardó el respaldo.'; };
+window.guardadoImportado = t => { if (t == null) { $('regMsg').textContent = 'No se abrió ningún archivo.'; return; }
+  try { GUARDADO.importar(t); registro(); updateBest(); $('regMsg').textContent = 'Respaldo cargado.'; } catch (e) { $('regMsg').textContent = e.message; } };
+$('bExportar').onclick = () => {
+  const nombre = 'grimdawn-survivor-respaldo.json', t = GUARDADO.texto();
+  if (NATIVO && NATIVO.exportarGuardado) { NATIVO.exportarGuardado(nombre, t); return; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = nombre; a.click(); $('regMsg').textContent = 'Respaldo descargado.'; }
+  catch (e) { $('regMsg').textContent = 'Este navegador no deja descargar el respaldo.'; }
+};
+$('bImportar').onclick = () => { if (NATIVO && NATIVO.importarGuardado) NATIVO.importarGuardado(); else $('regArchivo').click(); };
+$('regArchivo').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(window.guardadoImportado); e.target.value = ''; };
 
 // menu hero preview
 const mh = $('menuHero').getContext('2d'); let mt = 0;

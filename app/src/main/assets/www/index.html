@@ -28,7 +28,7 @@
 <section id="menu" class="screen">
   <div class="card title">
     <h1>Grim Dawn<br><span>Survivor</span></h1>
-    <p class="sub">v0.3 · pantalla ancha y sonido</p>
+    <p class="sub">v0.3.2 · escenario y Santuario</p>
     <div class="hero-pick">
       <canvas id="menuHero" width="200" height="210"></canvas>
       <div>
@@ -37,7 +37,7 @@
       </div>
     </div>
     <button id="bStart" class="big">Comenzar</button>
-    <div class="btns"><button id="bMenuOpc">Opciones</button><button id="bSalir">Salir</button></div>
+    <div class="btns"><button id="bSant">Santuario</button><button id="bReg">Registro</button><button id="bMenuOpc">Opciones</button><button id="bSalir">Salir</button></div>
     <p class="tip">Muévete con el dedo en cualquier parte de la pantalla, o con WASD. El héroe ataca solo. Sobrevive 5 minutos y derrota al jefe.</p>
     <p class="best" id="best"></p>
     <a class="link" href="viewer.html">Visor de sprites</a>
@@ -68,6 +68,25 @@
   </div>
 </section>
 
+<section id="santuario" class="screen hide">
+  <div class="card sant">
+    <h2>Santuario</h2>
+    <p class="tip">Ofrece el oro de tus partidas a cambio de mejoras permanentes. Tienes <b id="santOro">0</b> de oro.</p>
+    <div id="santLista"></div>
+    <div class="btns"><button id="bSantVolver" class="big">Volver</button><button id="bSantReset">Recuperar el oro</button></div>
+  </div>
+</section>
+
+<section id="registro" class="screen hide">
+  <div class="card reg">
+    <h2>Registro</h2>
+    <table id="regDatos"></table>
+    <p class="tip" id="regMsg"></p>
+    <div class="btns"><button id="bRegVolver" class="big">Volver</button><button id="bExportar">Exportar respaldo</button><button id="bImportar">Importar respaldo</button></div>
+    <input id="regArchivo" type="file" accept=".json,application/json" class="hide">
+  </div>
+</section>
+
 <section id="salir" class="screen hide">
   <div class="card">
     <h2>¿Salir del juego?</h2>
@@ -91,6 +110,8 @@
 <script src="js/audio.js"></script>
 <script src="js/ui-opciones.js"></script>
 <script src="js/data.js"></script>
+<script src="js/guardado.js"></script>
+<script src="js/escenario.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

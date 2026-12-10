@@ -69,6 +69,18 @@ button.big { background:linear-gradient(#6b5228,#3d2e16); border-color:var(--gol
 #dmgTable .bar { height:4px; background:#a8823d; margin-top:2px; }
 .lbar { height:8px; background:#000; border:1px solid var(--line); margin-top:10px; }
 #loadFill { height:100%; width:0; background:var(--gold); }
+/* santuario y registro */
+.card.sant { width:min(96vw,560px); }
+#santLista { display:flex; flex-direction:column; gap:6px; }
+.choice.shop { width:100%; }
+.choice.shop > div:nth-child(2) { flex:1; }
+.choice .precio { color:var(--gold2); font-size:14px; white-space:nowrap; }
+.choice:disabled { opacity:.5; }
+.card.reg { width:min(94vw,480px); }
+#regDatos { width:100%; border-collapse:collapse; font-size:14px; }
+#regDatos td { padding:6px 4px; border-top:1px solid #3a3022; text-align:left; }
+#regDatos td:last-child { text-align:right; color:var(--gold2); }
+#overStats div.rec { border-color:var(--gold); box-shadow:inset 0 0 12px rgba(216,180,106,.25); }
 /* opciones */
 .card.opc { width:min(96vw,520px); text-align:left; }
 .card.opc h2 { text-align:center; }
@@ -119,6 +131,18 @@ small.op-ayuda { display:block; margin-top:-2px; }
   #dmgTable { grid-column:2; grid-row:2 / span 2; }
   #over .btns { grid-column:1; }
   #pause .card { width:min(90vw,640px); }
+  .card.sant { width:min(96vw,900px); }
+  #santLista { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .choice.shop { flex-direction:row; text-align:left; padding:6px 8px; gap:8px; }
+  .choice.shop .ic { width:36px; height:36px; font-size:18px; }
+  .choice.shop p { font-size:12px; }
+  .choice.shop .lv { display:inline; margin-left:4px; }
+  .card.sant .tip { margin:0 0 6px; }
+  .card.reg { width:min(94vw,700px); }
+  #regDatos tbody { display:grid; grid-template-columns:1fr 1fr; column-gap:18px; }
+  #regDatos tr { display:flex; justify-content:space-between; border-top:1px solid #3a3022; }
+  #regDatos td { border:0; }
+  .card.title .btns { flex-wrap:wrap; }
   #bossBar { top:calc(48px + var(--st)); }
   #skills { max-width:40vw; }
 }

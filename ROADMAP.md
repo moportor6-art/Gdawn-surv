@@ -4,18 +4,18 @@
 
 ✅ hecho y subido · 🟡 hecho, falta probar en tu celular · ⬜ pendiente · 🗂 necesita archivos del juego
 
-### YA HECHO (0.1 → 0.3.0)
+### YA HECHO (0.1 → 0.3.2)
 - ✅ **0.1 · Prueba de recursos:** extractor `.arc`, texturas `.tex`, modelos `.msh`, animaciones `.anm` con skinning; sprites de 8 direcciones del héroe Soldier (espada y escudo), zombie, esqueleto, rata de hueso y rifthound; visor web
 - 🟡 **0.2 · Prueba jugable:** joystick, auto-ataque, 6 habilidades del Soldado, 8 pasivas, oleadas, hordas, élites, jefe Rifthound Alfa, orbes de XP, pociones, imán, oro, rompibles, subir de nivel, resultados, modo sin fin
 - 🟡 **0.2.1 · APK y actualizador:** APK de Android con el actualizador de Ragnarok Survivor (Releases de GitHub), prueba automática antes de publicar, opciones de Gráficos, Sonido, Controles y Actualizador, botón atrás
 
 - 🟡 **0.2.2 · Pantalla horizontal panorámica + vertical** (sale junto con la 0.3.0): horizontal predeterminada, vertical en Opciones → Gráficos → Pantalla
 - 🟡 **0.3.0 · Sonido real:** música, ambiente y efectos originales de `Sound.arc`; nombres oficiales en español de `Text_ES.arc`
+- 🟡 **0.3.1 · Escenario de Grim Dawn** (sale junto con la 0.3.2): 31 objetos reales de Level Art, mundo por trozos con cementerios, ruinas, granjas y pozos, colisión y niebla
+- 🟡 **0.3.2 · Guardado, Santuario y Registro:** oro que se queda, 9 mejoras permanentes, récords, estadísticas y respaldo
 
 ### 🔴 URGENTE (lo siguiente, en este orden)
 - ⬜ **0.2.3 · Ajustes de la prueba jugable** · lo que salga de tus partidas: dificultad, ritmo de nivel, joystick, tamaño del héroe
-- ⬜ **0.3.1 · Escenario de Grim Dawn** · árboles, rocas, ruinas y cercas reales de Level Art, terreno mezclado, luz y niebla; los objetos estorban el paso
-- ⬜ **0.3.2 · Guardado y progreso entre partidas** · oro que se queda, récords por mapa, estadísticas totales, respaldo exportable
 
 ### 🟠 NÚCLEO DEL JUEGO (lo que lo hace Grim Dawn)
 - ⬜ **0.4.0 · Las 6 maestrías base** 🗂 `FX.arc` · Soldado, Demolicionista, Ocultista, Hoja Nocturna, Arcanista, Chamán, cada una con sus habilidades icónicas y efectos originales
@@ -120,17 +120,19 @@ El juego pasa a pensarse para el teléfono **acostado** (pantalla ancha como un 
 - ✔ cada habilidad y cada enemigo con sonido; los volúmenes de Opciones se respetan; silencio al minimizar.
 - **Hecho** (`tools/bake_sounds.py`, 32 efectos con 1-4 variantes y 7 temas, 14.6 MB): espada y golpes (carne y hueso), Golpe de Fuego, Ola de Fuerza, Barrera de Cuchillas, Blitz y Grito de Guerra (con su grito), herido y muerte del héroe, gruñidos, ataques y muertes de cada enemigo, aviso de jefe (Némesis), barriles al romperse, oro, poción, imán, subir de nivel y botones. Música: Devil's Crossing (menú), Infested Farmland y Headed Out alternándose (combate), tema de jefe Loggy, remates de victoria y derrota. Ambiente de bosque de día con su propio volumen. Nombres oficiales: Ola de Fuerza, Barrera de Cuchillas, Condicionamiento Militar, Caminante Muerto, Guerrero Esqueleto, Rechinador Lomóseo, Sabueso Abisal.
 
-### ⬜ 0.3.1 · Escenario de Grim Dawn
+### 🟡 0.3.1 · Escenario de Grim Dawn
 - Hornear de `Level Art.arc` árboles, troncos, rocas, ruinas, cercas, carretas y tumbas del Acto 1 como sprites con profundidad y sombra.
 - Terreno con mezcla de 2-3 texturas por zona (`Terrain Textures.arc`), caminos de tierra, charcos.
 - Los objetos grandes **estorban el paso** del héroe y de los enemigos (rodeo simple).
 - Iluminación: niebla baja, partículas de polvo/hojas, luz del héroe; mapa "Alrededores de Devil's Crossing".
 - ✔ 300 enemigos con escenario a 60 FPS o más en el celular; nadie queda atorado más de 2 s.
+- **Hecho** (`tools/bake.py` → `bake_scenery`, `js/escenario.js`): 31 objetos horneados de Level Art (6 árboles, tronco, tocón, 3 arbustos, 4 rocas y menhir, lápidas, tumbas, columna, muro, estatua, carreta rota, espantapájaros, pajar, ataúdes, huesos, cadáveres de vaca y caballo, cerca, pozo). El mundo se genera por trozos de 1100 px con semilla por partida: bosquecillos, rocas, y lugares especiales (cementerio, ruinas, granja abandonada, pozo, carreta, menhires); manchas de los otros suelos con borde suave; árboles, rocas y ruinas estorban el paso (los enemigos los rodean); lo que tapa al héroe se vuelve transparente; niebla baja en movimiento.
 
-### ⬜ 0.3.2 · Guardado y progreso entre partidas
+### 🟡 0.3.2 · Guardado, Santuario y Registro
 - Guardado en el teléfono (`gds-guardado`): oro acumulado, récords por mapa, enemigos derrotados por tipo, partidas, tiempo total.
 - Pantalla de estadísticas en el menú; exportar/importar respaldo (en la APK con el selector de archivos, como Ragnarok Survivor).
 - ✔ el progreso sobrevive a cerrar la app y a las actualizaciones.
+- **Hecho** (`js/guardado.js`, `gds-guardado`): el oro de cada partida se suma al terminar; **Santuario** con 9 mejoras permanentes (Condicionamiento, Filo de Cairn, Piel de Hierro, Paso del Errante, Mano de Rover, Saber de los Antiguos, Fortuna del Mercader, Sangre Persistente y Favor de Dreeg = revivir una vez) y botón para recuperar todo el oro; **Registro** con récords (tiempo, nivel, bajas), partidas, victorias, tiempo jugado, oro ganado y bajas por enemigo; exportar/importar respaldo (selector de archivos en la APK); el mejor tiempo de la 0.2 se conserva.
 
 ---
 

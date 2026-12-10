@@ -37,12 +37,23 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.selectOption('#opPag select >> nth=2', '0');
     await page.click('#bOpcVolver');
   });
+  await paso('santuario y registro', async () => {
+    await page.evaluate(() => { GUARDADO.datos.oro = 500; GUARDADO.guardar(); });
+    await page.click('#bSant'); await visible('#santLista'); await page.screenshot({ path: `${OUT}/2b-santuario.png` });
+    await page.click('#santLista button[data-k="fuerza"]');
+    if ((await page.evaluate(() => GUARDADO.nivel('fuerza'))) !== 1) throw new Error('no se compró la mejora');
+    await page.click('#bSantReset'); if ((await page.evaluate(() => GUARDADO.datos.oro)) !== 500) throw new Error('no se devolvió el oro');
+    await page.click('#bSantVolver');
+    await page.click('#bReg'); await visible('#regDatos'); await page.screenshot({ path: `${OUT}/2c-registro.png` }); await page.click('#bRegVolver');
+  });
   await paso('partida', async () => {
     await page.click('#bStart');
     await page.waitForFunction(() => window.GDdbg && GDdbg.G && GDdbg.G.t > 0.3);
     const x0 = await page.evaluate(() => GDdbg.G.P.x);
     await page.keyboard.down('KeyD'); await page.waitForTimeout(1200); await page.keyboard.up('KeyD');
     if (!(await page.evaluate(x0 => GDdbg.G.P.x > x0 + 40, x0))) throw new Error('el héroe no se movió');
+    const esc = await page.evaluate(() => ESCENARIO.alrededor(GDdbg.G.P.x, GDdbg.G.P.y, 1500).reduce((n, t) => n + t.items.length, 0));
+    if (esc < 5) throw new Error('casi no hay escenario: ' + esc);
     await page.screenshot({ path: `${OUT}/3-partida.png` });
   });
   await paso('habilidades y subir de nivel', async () => {
@@ -68,6 +79,8 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => { const G = GDdbg.G; G.boss.hp = 1; });
     await page.waitForFunction(() => GDdbg.G.bossDead, null, { timeout: 20000 });
     await esperar('#over'); await page.screenshot({ path: `${OUT}/6-victoria.png` });
+    const g = await page.evaluate(() => GUARDADO.datos);
+    if (g.total.partidas < 1 || g.total.victorias < 1 || g.oro < 1) throw new Error('la partida no se guardó: ' + JSON.stringify(g.total));
   });
   await paso('derrota', async () => {
     await page.click('#bRetry'); await page.waitForFunction(() => GDdbg.G.t > 0.2);

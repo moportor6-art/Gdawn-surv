@@ -159,3 +159,82 @@ def bake_props(R, out):
         res[name] = {'file': name + '.webp', 'cell': [cw, chh], 'anchor': [round((gx - x0) / SS, 1), round((gy - y0) / SS, 1)]}
         print(' prop', name, cw, chh)
     return res
+
+
+LA = 'levelart/'
+# name: (mesh, kind, collision factor of footprint radius; 0 = walk-through decor)
+SCENERY = {
+    'arbol_seco_g':   (LA + 'flora/trees/treebalsamdead_lg_02a.msh', 'arbol', 0.12),
+    'arbol_seco_m':   (LA + 'flora/trees/treebalsamdead_med_01a.msh', 'arbol', 0.14),
+    'arbol_seco_c':   (LA + 'flora/trees/treebalsamdead_sm_01a.msh', 'arbol', 0.16),
+    'alamo_muerto':   (LA + 'flora/trees/treeaspendead_1a.msh', 'arbol', 0.14),
+    'alamo_seco':     (LA + 'flora/trees/treeaspendry_1a.msh', 'arbol', 0.14),
+    'manzano':        (LA + 'flora/trees/treeapple_01a.msh', 'arbol', 0.14),
+    'tronco_caido':   (LA + 'flora/trees/treeoakdead_log01a.msh', 'tronco', 0.3),
+    'tocon':          (LA + 'flora/trees/treeoakdead_stump01a.msh', 'tronco', 0.35),
+    'arbusto_seco':   (LA + 'flora/bushes/bushdead01.msh', 'arbusto', 0),
+    'zarzas':         (LA + 'flora/bushes/bush_brambledead01.msh', 'arbusto', 0),
+    'arbusto_otono':  (LA + 'flora/bushes/bush_gnarlylowautumna01.msh', 'arbusto', 0),
+    'roca_g':         (LA + 'terrain/rocks/largerock01.msh', 'roca', 0.7),
+    'roca_m':         (LA + 'terrain/rocks/mediumrock01.msh', 'roca', 0.7),
+    'roca_c':         (LA + 'terrain/rocks/mediumrocka01.msh', 'roca', 0.65),
+    'menhir':         (LA + 'terrain/rocks/rock_flatstone01.msh', 'roca', 0.5),
+    'lapida_1':       (LA + 'stonework/tombstone01.msh', 'tumba', 0.5),
+    'lapida_2':       (LA + 'stonework/tombstone02.msh', 'tumba', 0.5),
+    'tumbas':         (LA + 'stonework/graves01a.msh', 'suelo', 0),
+    'columna':        (LA + 'stonework/stonecolumn02.msh', 'ruina', 0.6),
+    'muro_piedra':    (LA + 'structures/walls/wallfieldstone01a.msh', 'ruina', 0.4),
+    'estatua':        (LA + 'stonework/statuewoman01.msh', 'ruina', 0.4),
+    'carreta_rota':   (LA + 'farm/wagon_destroyed01.msh', 'objeto', 0.4),
+    'espantapajaros': (LA + 'setdress/scarecrowa.msh', 'objeto', 0.25),
+    'pajar':          (LA + 'setdress/wheathaystack.msh', 'objeto', 0.6),
+    'ataudes':        (LA + 'setdress/coffinpile01.msh', 'objeto', 0.5),
+    'huesos':         (LA + 'debris&rubble/bonepilehuman01.msh', 'suelo', 0),
+    'vaca_muerta':    (LA + 'carnage/corpse_cow01a.msh', 'suelo', 0),
+    'caballo_muerto': (LA + 'carnage/corpse_horse_01a.msh', 'suelo', 0),
+    'cerca':          (LA + 'farm/fencewoodrustic_segment1a.msh', 'objeto', 0.3),
+    'pozo':           (LA + 'buildings/village/well01.msh', 'objeto', 0.7),
+}
+
+
+def bake_scenery(R, out, names=None):
+    os.makedirs(out, exist_ok=True); res = {}
+    RS = 1024
+    R2 = G.Renderer(RS) if R.size != RS else R
+    for name, (path, kind, cf) in SCENERY.items():
+        if names and name not in names: continue
+        try: m = G.Mesh(A.get(path))
+        except Exception as e: print(' falta', name, e); continue
+        parts = []
+        for (mat, st, cnt, sv, pal) in m.sections:
+            t = m.mats[mat][1].get('baseTexture') if mat < len(m.mats) else None
+            if not t: continue
+            try: parts.append((m.pos, m.nrm, m.uv, m.idx[st:st + cnt], tex(t), (1, 1, 1)))
+            except KeyError: pass
+        if not parts: print(' sin textura', name); continue
+        lo, hi = m.pos.min(0), m.pos.max(0)
+        # put the footprint centre at the origin and the lowest point on the ground
+        off = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
+        pos0 = m.pos - off
+        parts = [(pos0,) + p[1:] for p in parts]
+        height = hi[1] - lo[1]; foot = max(hi[0] - lo[0], hi[2] - lo[2]) / 2
+        # fit: tall things rendered smaller per pixel so the canvas never clips (keeps PPU when possible)
+        need = max(height, foot * 2.4) * PPU * SS
+        k = min(1.0, RS * 0.9 / max(need, 1))
+        oscale = PPU * SS * k * 2.0 / RS
+        center = (0, height * 0.42, 0)
+        cp, sp = math.cos(math.radians(PITCH)), math.sin(math.radians(PITCH))
+        oy_ndc = (cp * (0 - center[1])) * oscale
+        gx, gy = RS / 2, RS / 2 * (1 - oy_ndc)
+        im = R2.render(parts, 25.0, pitch=PITCH, scale=oscale, center=center)
+        b = im.getchannel('A').getbbox()
+        if not b: print(' vacío', name); continue
+        half = max(gx - b[0], b[2] - gx) + 2
+        x0, x1, y0, y1 = int(gx - half), int(gx + half), int(b[1]) - 2, int(max(b[3], gy)) + 2
+        sc = SS / k
+        cw, chh = max(1, int((x1 - x0) / sc)), max(1, int((y1 - y0) / sc))
+        im.crop((x0, y0, x1, y1)).resize((cw, chh), Image.LANCZOS).save(os.path.join(out, name + '.webp'), 'WEBP', quality=86)
+        res[name] = {'file': name + '.webp', 'cell': [cw, chh], 'anchor': [round((gx - x0) / sc, 1), round((gy - y0) / sc, 1)],
+                     'kind': kind, 'r': round(cw / 2 * cf, 1), 'h': round(height * PPU, 1)}
+        print(' escenario', name, kind, cw, chh, 'r', res[name]['r'], flush=True)
+    return res

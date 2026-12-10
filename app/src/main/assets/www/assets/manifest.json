@@ -457,5 +457,427 @@
   "victoria": "victoria.ogg",
   "derrota": "derrota.ogg",
   "bosque": "bosque.ogg"
+ },
+ "scenery": {
+  "arbol_seco_g": {
+   "file": "arbol_seco_g.webp",
+   "cell": [
+    104,
+    210
+   ],
+   "anchor": [
+    52.1,
+    210.3
+   ],
+   "kind": "arbol",
+   "r": 6.2,
+   "h": 668.1
+  },
+  "arbol_seco_m": {
+   "file": "arbol_seco_m.webp",
+   "cell": [
+    181,
+    273
+   ],
+   "anchor": [
+    90.6,
+    273.1
+   ],
+   "kind": "arbol",
+   "r": 12.7,
+   "h": 531.3
+  },
+  "arbol_seco_c": {
+   "file": "arbol_seco_c.webp",
+   "cell": [
+    155,
+    254
+   ],
+   "anchor": [
+    77.5,
+    248.2
+   ],
+   "kind": "arbol",
+   "r": 12.4,
+   "h": 371.3
+  },
+  "alamo_muerto": {
+   "file": "alamo_muerto.webp",
+   "cell": [
+    180,
+    288
+   ],
+   "anchor": [
+    90.4,
+    288.3
+   ],
+   "kind": "arbol",
+   "r": 12.6,
+   "h": 471.3
+  },
+  "alamo_seco": {
+   "file": "alamo_seco.webp",
+   "cell": [
+    206,
+    311
+   ],
+   "anchor": [
+    103.4,
+    310.7
+   ],
+   "kind": "arbol",
+   "r": 14.4,
+   "h": 476.7
+  },
+  "manzano": {
+   "file": "manzano.webp",
+   "cell": [
+    314,
+    339
+   ],
+   "anchor": [
+    157.0,
+    302.8
+   ],
+   "kind": "arbol",
+   "r": 22.0,
+   "h": 401.3
+  },
+  "tronco_caido": {
+   "file": "tronco_caido.webp",
+   "cell": [
+    292,
+    275
+   ],
+   "anchor": [
+    146.0,
+    165.8
+   ],
+   "kind": "tronco",
+   "r": 43.8,
+   "h": 82.8
+  },
+  "tocon": {
+   "file": "tocon.webp",
+   "cell": [
+    249,
+    279
+   ],
+   "anchor": [
+    124.5,
+    244.8
+   ],
+   "kind": "tronco",
+   "r": 43.6,
+   "h": 343.6
+  },
+  "arbusto_seco": {
+   "file": "arbusto_seco.webp",
+   "cell": [
+    221,
+    179
+   ],
+   "anchor": [
+    110.5,
+    169.9
+   ],
+   "kind": "arbusto",
+   "r": 0.0,
+   "h": 179.2
+  },
+  "zarzas": {
+   "file": "zarzas.webp",
+   "cell": [
+    274,
+    253
+   ],
+   "anchor": [
+    137.0,
+    220.6
+   ],
+   "kind": "arbusto",
+   "r": 0.0,
+   "h": 220.8
+  },
+  "arbusto_otono": {
+   "file": "arbusto_otono.webp",
+   "cell": [
+    189,
+    222
+   ],
+   "anchor": [
+    94.5,
+    164.6
+   ],
+   "kind": "arbusto",
+   "r": 0.0,
+   "h": 143.0
+  },
+  "roca_g": {
+   "file": "roca_g.webp",
+   "cell": [
+    102,
+    176
+   ],
+   "anchor": [
+    51.1,
+    169.4
+   ],
+   "kind": "roca",
+   "r": 35.7,
+   "h": 918.9
+  },
+  "roca_m": {
+   "file": "roca_m.webp",
+   "cell": [
+    179,
+    235
+   ],
+   "anchor": [
+    89.5,
+    196.5
+   ],
+   "kind": "roca",
+   "r": 62.6,
+   "h": 275.9
+  },
+  "roca_c": {
+   "file": "roca_c.webp",
+   "cell": [
+    146,
+    203
+   ],
+   "anchor": [
+    73.0,
+    169.6
+   ],
+   "kind": "roca",
+   "r": 47.5,
+   "h": 241.1
+  },
+  "menhir": {
+   "file": "menhir.webp",
+   "cell": [
+    127,
+    245
+   ],
+   "anchor": [
+    63.5,
+    236.4
+   ],
+   "kind": "roca",
+   "r": 31.8,
+   "h": 364.5
+  },
+  "lapida_1": {
+   "file": "lapida_1.webp",
+   "cell": [
+    54,
+    98
+   ],
+   "anchor": [
+    27.0,
+    77.0
+   ],
+   "kind": "tumba",
+   "r": 13.5,
+   "h": 116.6
+  },
+  "lapida_2": {
+   "file": "lapida_2.webp",
+   "cell": [
+    44,
+    68
+   ],
+   "anchor": [
+    22.0,
+    56.1
+   ],
+   "kind": "tumba",
+   "r": 11.0,
+   "h": 82.0
+  },
+  "tumbas": {
+   "file": "tumbas.webp",
+   "cell": [
+    218,
+    181
+   ],
+   "anchor": [
+    109.0,
+    121.6
+   ],
+   "kind": "suelo",
+   "r": 0.0,
+   "h": 100.5
+  },
+  "columna": {
+   "file": "columna.webp",
+   "cell": [
+    214,
+    468
+   ],
+   "anchor": [
+    107.0,
+    359.5
+   ],
+   "kind": "ruina",
+   "r": 64.2,
+   "h": 401.8
+  },
+  "muro_piedra": {
+   "file": "muro_piedra.webp",
+   "cell": [
+    164,
+    246
+   ],
+   "anchor": [
+    82.0,
+    149.1
+   ],
+   "kind": "ruina",
+   "r": 32.8,
+   "h": 98.5
+  },
+  "estatua": {
+   "file": "estatua.webp",
+   "cell": [
+    124,
+    225
+   ],
+   "anchor": [
+    62.0,
+    178.5
+   ],
+   "kind": "ruina",
+   "r": 24.8,
+   "h": 272.1
+  },
+  "carreta_rota": {
+   "file": "carreta_rota.webp",
+   "cell": [
+    215,
+    224
+   ],
+   "anchor": [
+    107.5,
+    143.6
+   ],
+   "kind": "objeto",
+   "r": 43.0,
+   "h": 131.9
+  },
+  "espantapajaros": {
+   "file": "espantapajaros.webp",
+   "cell": [
+    157,
+    130
+   ],
+   "anchor": [
+    78.5,
+    122.7
+   ],
+   "kind": "objeto",
+   "r": 19.6,
+   "h": 156.1
+  },
+  "pajar": {
+   "file": "pajar.webp",
+   "cell": [
+    151,
+    138
+   ],
+   "anchor": [
+    75.5,
+    80.5
+   ],
+   "kind": "objeto",
+   "r": 45.3,
+   "h": 98.3
+  },
+  "ataudes": {
+   "file": "ataudes.webp",
+   "cell": [
+    145,
+    124
+   ],
+   "anchor": [
+    72.5,
+    81.1
+   ],
+   "kind": "objeto",
+   "r": 36.2,
+   "h": 111.6
+  },
+  "huesos": {
+   "file": "huesos.webp",
+   "cell": [
+    59,
+    49
+   ],
+   "anchor": [
+    29.5,
+    32.7
+   ],
+   "kind": "suelo",
+   "r": 0.0,
+   "h": 28.6
+  },
+  "vaca_muerta": {
+   "file": "vaca_muerta.webp",
+   "cell": [
+    140,
+    136
+   ],
+   "anchor": [
+    70.0,
+    69.8
+   ],
+   "kind": "suelo",
+   "r": 0.0,
+   "h": 41.9
+  },
+  "caballo_muerto": {
+   "file": "caballo_muerto.webp",
+   "cell": [
+    138,
+    120
+   ],
+   "anchor": [
+    69.0,
+    64.7
+   ],
+   "kind": "suelo",
+   "r": 0.0,
+   "h": 32.3
+  },
+  "cerca": {
+   "file": "cerca.webp",
+   "cell": [
+    171,
+    165
+   ],
+   "anchor": [
+    85.5,
+    121.6
+   ],
+   "kind": "objeto",
+   "r": 25.6,
+   "h": 146.8
+  },
+  "pozo": {
+   "file": "pozo.webp",
+   "cell": [
+    157,
+    223
+   ],
+   "anchor": [
+    78.5,
+    189.9
+   ],
+   "kind": "objeto",
+   "r": 54.9,
+   "h": 247.9
+  }
  }
 }

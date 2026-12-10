@@ -38,4 +38,16 @@ window.GD = {
     rover:  { name:'Instinto de Rover',         icon:'◎', color:'#2f6a6a', max:5, desc:'+35% radio de recolección' },
     sangre: { name:'Sangre de Chthon',          icon:'☩', color:'#6a1f3a', max:5, desc:'+0.8 vida por segundo' },
   },
+  // Santuario: mejoras permanentes que se compran con el oro de las partidas
+  SHOP: {
+    vida:    { name:'Condicionamiento',     icon:'♥', color:'#8b1a12', max:5, base:60,  desc:'+10% vida máxima' },
+    fuerza:  { name:'Filo de Cairn',        icon:'⚔', color:'#7a6a50', max:5, base:80,  desc:'+6% daño de todo' },
+    piel:    { name:'Piel de Hierro',       icon:'⛨', color:'#55606a', max:5, base:80,  desc:'+4% reducción de daño' },
+    paso:    { name:'Paso del Errante',     icon:'»', color:'#4f6a8a', max:5, base:50,  desc:'+5% velocidad de movimiento' },
+    iman:    { name:'Mano de Rover',        icon:'◎', color:'#2f6a6a', max:5, base:40,  desc:'+20% radio de recolección' },
+    saber:   { name:'Saber de los Antiguos',icon:'✧', color:'#3d4f8a', max:5, base:70,  desc:'+8% experiencia' },
+    fortuna: { name:'Fortuna del Mercader', icon:'◈', color:'#a8823d', max:5, base:60,  desc:'+15% oro' },
+    sangre:  { name:'Sangre Persistente',   icon:'☩', color:'#6a1f3a', max:5, base:70,  desc:'+0.3 vida por segundo' },
+    revivir: { name:'Favor de Dreeg',       icon:'✚', color:'#4a7a3a', max:1, base:1200, desc:'Una vez por partida, revives con 50% de vida' },
+  },
 };
