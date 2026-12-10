@@ -29,6 +29,26 @@ SFX = {
     'romper':          r4('objects/containers/lootchestwood_a0%d.wav'),
     'caida':           r4('human/bodyfalls/bodyfall0%d.wav'),
 }
+C2, C3, C4, C5, C6 = ['skillsounds/class0%d/' % i for i in range(2, 7)]
+SFX.update({
+    'pistola': ['%spistol_shot_0%d_mono.wav' % (W, i) for i in range(1, 5)],
+    'bala': r4(W + 'bullet_impact_0%d.wav'),
+    'granada': [C2 + 'grenadoexplosion01.wav'], 'lata': [C2 + 'canisterbomb_fragmentexplosion01.wav'],
+    'mortero': r4(C2 + 'mortar_launch_0%d.wav'), 'termita': [C2 + 'flame_mine_trigger.wav'], 'cegadora': [C2 + 'flashbangexplosion01.wav'],
+    'cetro': [C3 + 'arcanemissileswipe.wav'], 'arcano_golpe': [C3 + 'arcanemissileimpact.wav'], 'funesta': [C3 + 'doom_bolt_cast.wav'],
+    'maldicion': [C3 + 'curse1_cast01.wav', C3 + 'curse1_cast02.wav', C3 + 'curse1_cast03.wav'], 'sello': r4(C3 + 'sigilofconsumption_cast_0%d.wav'),
+    'plaga': [C3 + 'eyeofdreeg_impact01.wav'], 'invocar': [C3 + 'bloodofdreeg_cast.wav'],
+    'cuchilla_lanzar': r4(C4 + 'knife_throw0%d.wav'), 'cuchilla_golpe': [C4 + 'bladeprojectile_impact0%d.wav' % i for i in range(1, 4)],
+    'anillo_acero': [C4 + 'ring_of_steel_cast.wav'], 'sombras': [C4 + 'shadow_strike.wav'], 'trampa': [C4 + 'bladewall_cast.wav'],
+    'dos_hojas': r4(W + 'sharp_swing_0%d.wav'),
+    'misil': r4(C5 + 'arc_missile_0%d.wav'), 'fragmento': r4(C5 + 'arc_devastation_hit_0%d.wav'), 'tempestad': r4(C5 + 'arc_tempest_v2_0%d.wav'),
+    'rayo_eter': [C5 + 'aetherray_cast.wav'], 'congelar': [C5 + 'arc_flashfreeze.wav'],
+    'totem': r4(C6 + 'shaman_totem_drop_0%d.wav'[:-6] + '0%d.wav') if False else ['%sshaman_totem_drop_0%d.wav' % (C6, i) for i in range(0, 4)],
+    'rayo_totem': r4(C6 + 'shaman_stormtotem_bolt_0%d.wav'), 'enjambre': [C6 + 'devouring_swarm_cast_0%d.wav' % i for i in range(1, 4)],
+    'enredadera': r4(C6 + 'shaman_grasping_vines_cast_0%d.wav'), 'primigenio': r4(C6 + 'shaman_primalstrike_0%d.wav'),
+    'viento': r4(C6 + 'winddevil_cast_0%d.wav'), 'hacha': r4(W + 'sword2h_swipe0%d.wav'),
+    'oleron': [C1 + 'oleronsrage.wav'], 'hoja_arco': [C1 + 'cleansweepswipe.wav'],
+})
 for t in ['zombie', 'skeleton', 'bonerat', 'rifthound']:
     SFX['muerte_' + t] = r4(V + t + '/' + t + '_death0%d.wav')
     SFX['grito_' + t] = r4(V + t + '/' + t + '_vox0%d.wav')

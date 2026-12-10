@@ -9,6 +9,8 @@ ARCS = {
     'level art': '/home/claude/gd_raw/grim recursos/Level Art.arc',
     'terraintextures': '/home/claude/gd_raw/grim recursos/Terrain Textures.arc',
     'terrain textures': '/home/claude/gd_raw/grim recursos/Terrain Textures.arc',
+    'fx': '/home/claude/gd_res2/FX.arc',
+    'ui': '/home/claude/gd_res2/UI.arc',
 }
 
 

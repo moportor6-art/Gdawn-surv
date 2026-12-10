@@ -214,6 +214,314 @@
      "loop": false
     }
    }
+  },
+  "hero_demoledor": {
+   "cell": [
+    159,
+    165
+   ],
+   "anchor": [
+    79.5,
+    102.9
+   ],
+   "scale": 1.0,
+   "anims": {
+    "idle": {
+     "file": "hero_demoledor_idle.webp",
+     "frames": 11,
+     "fps": 5.0,
+     "loop": true
+    },
+    "run": {
+     "file": "hero_demoledor_run.webp",
+     "frames": 9,
+     "fps": 10.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "hero_demoledor_attack.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "hit": {
+     "file": "hero_demoledor_hit.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "death": {
+     "file": "hero_demoledor_death.webp",
+     "frames": 13,
+     "fps": 3.75,
+     "loop": false
+    }
+   }
+  },
+  "hero_ocultista": {
+   "cell": [
+    147,
+    154
+   ],
+   "anchor": [
+    73.5,
+    97.4
+   ],
+   "scale": 1.0,
+   "anims": {
+    "idle": {
+     "file": "hero_ocultista_idle.webp",
+     "frames": 11,
+     "fps": 5.0,
+     "loop": true
+    },
+    "run": {
+     "file": "hero_ocultista_run.webp",
+     "frames": 9,
+     "fps": 10.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "hero_ocultista_attack.webp",
+     "frames": 8,
+     "fps": 15.0,
+     "loop": false
+    },
+    "hit": {
+     "file": "hero_ocultista_hit.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "death": {
+     "file": "hero_ocultista_death.webp",
+     "frames": 13,
+     "fps": 3.75,
+     "loop": false
+    }
+   }
+  },
+  "hero_nocturna": {
+   "cell": [
+    183,
+    193
+   ],
+   "anchor": [
+    91.5,
+    120.9
+   ],
+   "scale": 1.0,
+   "anims": {
+    "idle": {
+     "file": "hero_nocturna_idle.webp",
+     "frames": 11,
+     "fps": 5.0,
+     "loop": true
+    },
+    "run": {
+     "file": "hero_nocturna_run.webp",
+     "frames": 9,
+     "fps": 10.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "hero_nocturna_attack.webp",
+     "frames": 10,
+     "fps": 15.0,
+     "loop": false
+    },
+    "hit": {
+     "file": "hero_nocturna_hit.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "death": {
+     "file": "hero_nocturna_death.webp",
+     "frames": 13,
+     "fps": 3.75,
+     "loop": false
+    }
+   }
+  },
+  "hero_arcanista": {
+   "cell": [
+    159,
+    171
+   ],
+   "anchor": [
+    79.5,
+    107.9
+   ],
+   "scale": 1.0,
+   "anims": {
+    "idle": {
+     "file": "hero_arcanista_idle.webp",
+     "frames": 11,
+     "fps": 5.0,
+     "loop": true
+    },
+    "run": {
+     "file": "hero_arcanista_run.webp",
+     "frames": 9,
+     "fps": 10.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "hero_arcanista_attack.webp",
+     "frames": 8,
+     "fps": 15.0,
+     "loop": false
+    },
+    "hit": {
+     "file": "hero_arcanista_hit.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "death": {
+     "file": "hero_arcanista_death.webp",
+     "frames": 13,
+     "fps": 3.75,
+     "loop": false
+    }
+   }
+  },
+  "hero_chaman": {
+   "cell": [
+    207,
+    221
+   ],
+   "anchor": [
+    103.5,
+    136.9
+   ],
+   "scale": 1.0,
+   "anims": {
+    "idle": {
+     "file": "hero_chaman_idle.webp",
+     "frames": 11,
+     "fps": 5.0,
+     "loop": true
+    },
+    "run": {
+     "file": "hero_chaman_run.webp",
+     "frames": 9,
+     "fps": 10.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "hero_chaman_attack.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "hit": {
+     "file": "hero_chaman_hit.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false
+    },
+    "death": {
+     "file": "hero_chaman_death.webp",
+     "frames": 13,
+     "fps": 3.75,
+     "loop": false
+    }
+   }
+  },
+  "pet_sabueso": {
+   "cell": [
+    166,
+    142
+   ],
+   "anchor": [
+    83.0,
+    89.4
+   ],
+   "scale": 0.5,
+   "anims": {
+    "idle": {
+     "file": "pet_sabueso_idle.webp",
+     "frames": 11,
+     "fps": 7.5,
+     "loop": true
+    },
+    "run": {
+     "file": "pet_sabueso_run.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "pet_sabueso_attack.webp",
+     "frames": 11,
+     "fps": 10.0,
+     "loop": false
+    }
+   }
+  },
+  "pet_cuervo": {
+   "cell": [
+    146,
+    128
+   ],
+   "anchor": [
+    73.0,
+    127.1
+   ],
+   "scale": 1.3,
+   "anims": {
+    "idle": {
+     "file": "pet_cuervo_idle.webp",
+     "frames": 10,
+     "fps": 7.5,
+     "loop": true
+    },
+    "run": {
+     "file": "pet_cuervo_run.webp",
+     "frames": 11,
+     "fps": 10.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "pet_cuervo_attack.webp",
+     "frames": 12,
+     "fps": 7.5,
+     "loop": false
+    }
+   }
+  },
+  "pet_brezo": {
+   "cell": [
+    149,
+    170
+   ],
+   "anchor": [
+    74.5,
+    117.4
+   ],
+   "scale": 0.45,
+   "anims": {
+    "idle": {
+     "file": "pet_brezo_idle.webp",
+     "frames": 11,
+     "fps": 4.29,
+     "loop": true
+    },
+    "run": {
+     "file": "pet_brezo_run.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": true
+    },
+    "attack": {
+     "file": "pet_brezo_attack.webp",
+     "frames": 11,
+     "fps": 6.0,
+     "loop": false
+    }
+   }
   }
  },
  "floors": [
@@ -279,6 +587,61 @@
    "anchor": [
     42.5,
     42.4
+   ]
+  },
+  "mortero": {
+   "file": "mortero.webp",
+   "cell": [
+    48,
+    61
+   ],
+   "anchor": [
+    24.0,
+    44.9
+   ]
+  },
+  "totem": {
+   "file": "totem.webp",
+   "cell": [
+    49,
+    85
+   ],
+   "anchor": [
+    24.5,
+    65.4
+   ]
+  },
+  "mina": {
+   "file": "mina.webp",
+   "cell": [
+    32,
+    25
+   ],
+   "anchor": [
+    16.0,
+    14.4
+   ]
+  },
+  "granada": {
+   "file": "granada.webp",
+   "cell": [
+    11,
+    14
+   ],
+   "anchor": [
+    5.5,
+    12.4
+   ]
+  },
+  "lata": {
+   "file": "lata.webp",
+   "cell": [
+    12,
+    26
+   ],
+   "anchor": [
+    6.0,
+    15.4
    ]
   }
  },
@@ -376,6 +739,159 @@
    "caida_2.ogg",
    "caida_3.ogg",
    "caida_4.ogg"
+  ],
+  "pistola": [
+   "pistola_1.ogg",
+   "pistola_2.ogg",
+   "pistola_3.ogg",
+   "pistola_4.ogg"
+  ],
+  "bala": [
+   "bala_1.ogg",
+   "bala_2.ogg",
+   "bala_3.ogg",
+   "bala_4.ogg"
+  ],
+  "granada": [
+   "granada_1.ogg"
+  ],
+  "lata": [
+   "lata_1.ogg"
+  ],
+  "mortero": [
+   "mortero_1.ogg",
+   "mortero_2.ogg",
+   "mortero_3.ogg",
+   "mortero_4.ogg"
+  ],
+  "termita": [
+   "termita_1.ogg"
+  ],
+  "cegadora": [
+   "cegadora_1.ogg"
+  ],
+  "cetro": [
+   "cetro_1.ogg"
+  ],
+  "arcano_golpe": [
+   "arcano_golpe_1.ogg"
+  ],
+  "funesta": [
+   "funesta_1.ogg"
+  ],
+  "maldicion": [
+   "maldicion_1.ogg",
+   "maldicion_2.ogg",
+   "maldicion_3.ogg"
+  ],
+  "sello": [
+   "sello_1.ogg",
+   "sello_2.ogg",
+   "sello_3.ogg",
+   "sello_4.ogg"
+  ],
+  "plaga": [
+   "plaga_1.ogg"
+  ],
+  "invocar": [
+   "invocar_1.ogg"
+  ],
+  "cuchilla_lanzar": [
+   "cuchilla_lanzar_1.ogg",
+   "cuchilla_lanzar_2.ogg",
+   "cuchilla_lanzar_3.ogg",
+   "cuchilla_lanzar_4.ogg"
+  ],
+  "cuchilla_golpe": [
+   "cuchilla_golpe_1.ogg",
+   "cuchilla_golpe_2.ogg",
+   "cuchilla_golpe_3.ogg"
+  ],
+  "anillo_acero": [
+   "anillo_acero_1.ogg"
+  ],
+  "sombras": [
+   "sombras_1.ogg"
+  ],
+  "trampa": [
+   "trampa_1.ogg"
+  ],
+  "dos_hojas": [
+   "dos_hojas_1.ogg",
+   "dos_hojas_2.ogg",
+   "dos_hojas_3.ogg",
+   "dos_hojas_4.ogg"
+  ],
+  "misil": [
+   "misil_1.ogg",
+   "misil_2.ogg",
+   "misil_3.ogg",
+   "misil_4.ogg"
+  ],
+  "fragmento": [
+   "fragmento_1.ogg",
+   "fragmento_2.ogg",
+   "fragmento_3.ogg",
+   "fragmento_4.ogg"
+  ],
+  "tempestad": [
+   "tempestad_1.ogg",
+   "tempestad_2.ogg",
+   "tempestad_3.ogg",
+   "tempestad_4.ogg"
+  ],
+  "rayo_eter": [
+   "rayo_eter_1.ogg"
+  ],
+  "congelar": [
+   "congelar_1.ogg"
+  ],
+  "totem": [
+   "totem_1.ogg",
+   "totem_2.ogg",
+   "totem_3.ogg",
+   "totem_4.ogg"
+  ],
+  "rayo_totem": [
+   "rayo_totem_1.ogg",
+   "rayo_totem_2.ogg",
+   "rayo_totem_3.ogg",
+   "rayo_totem_4.ogg"
+  ],
+  "enjambre": [
+   "enjambre_1.ogg",
+   "enjambre_2.ogg",
+   "enjambre_3.ogg"
+  ],
+  "enredadera": [
+   "enredadera_1.ogg",
+   "enredadera_2.ogg",
+   "enredadera_3.ogg",
+   "enredadera_4.ogg"
+  ],
+  "primigenio": [
+   "primigenio_1.ogg",
+   "primigenio_2.ogg",
+   "primigenio_3.ogg",
+   "primigenio_4.ogg"
+  ],
+  "viento": [
+   "viento_1.ogg",
+   "viento_2.ogg",
+   "viento_3.ogg",
+   "viento_4.ogg"
+  ],
+  "hacha": [
+   "hacha_1.ogg",
+   "hacha_2.ogg",
+   "hacha_3.ogg",
+   "hacha_4.ogg"
+  ],
+  "oleron": [
+   "oleron_1.ogg"
+  ],
+  "hoja_arco": [
+   "hoja_arco_1.ogg"
   ],
   "muerte_zombie": [
    "muerte_zombie_1.ogg",
@@ -879,5 +1395,37 @@
    "r": 54.9,
    "h": 247.9
   }
+ },
+ "fx": {
+  "fuego": "fuego.webp",
+  "explosion": "explosion.webp",
+  "llama": "llama.webp",
+  "humo": "humo.webp",
+  "chispa": "chispa.webp",
+  "chispa_n": "chispa_n.webp",
+  "anillo_fuego": "anillo_fuego.webp",
+  "anillo": "anillo.webp",
+  "rayo": "rayo.webp",
+  "cadena": "cadena.webp",
+  "rayo_v": "rayo_v.webp",
+  "chispa_rayo": "chispa_rayo.webp",
+  "hielo": "hielo.webp",
+  "orbe_frio": "orbe_frio.webp",
+  "orbe_rojo": "orbe_rojo.webp",
+  "polvo": "polvo.webp",
+  "garra": "garra.webp",
+  "cuchillas": "cuchillas.webp",
+  "torbellino": "torbellino.webp",
+  "cuchilla": "cuchilla.webp",
+  "sangre": "sangre.webp",
+  "mosca": "mosca.webp",
+  "runas": "runas.webp",
+  "calavera": "calavera.webp",
+  "humo2": "humo2.webp",
+  "remolino": "remolino.webp",
+  "orbe_verde": "orbe_verde.webp",
+  "fuego_morado": "fuego_morado.webp",
+  "anillo_humo": "anillo_humo.webp",
+  "haz": "haz.webp"
  }
 }

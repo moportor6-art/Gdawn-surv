@@ -4,7 +4,7 @@
 
 ✅ hecho y subido · 🟡 hecho, falta probar en tu celular · ⬜ pendiente · 🗂 necesita archivos del juego
 
-### YA HECHO (0.1 → 0.3.2)
+### YA HECHO (0.1 → 0.4.0)
 - ✅ **0.1 · Prueba de recursos:** extractor `.arc`, texturas `.tex`, modelos `.msh`, animaciones `.anm` con skinning; sprites de 8 direcciones del héroe Soldier (espada y escudo), zombie, esqueleto, rata de hueso y rifthound; visor web
 - 🟡 **0.2 · Prueba jugable:** joystick, auto-ataque, 6 habilidades del Soldado, 8 pasivas, oleadas, hordas, élites, jefe Rifthound Alfa, orbes de XP, pociones, imán, oro, rompibles, subir de nivel, resultados, modo sin fin
 - 🟡 **0.2.1 · APK y actualizador:** APK de Android con el actualizador de Ragnarok Survivor (Releases de GitHub), prueba automática antes de publicar, opciones de Gráficos, Sonido, Controles y Actualizador, botón atrás
@@ -13,12 +13,12 @@
 - 🟡 **0.3.0 · Sonido real:** música, ambiente y efectos originales de `Sound.arc`; nombres oficiales en español de `Text_ES.arc`
 - 🟡 **0.3.1 · Escenario de Grim Dawn** (sale junto con la 0.3.2): 31 objetos reales de Level Art, mundo por trozos con cementerios, ruinas, granjas y pozos, colisión y niebla
 - 🟡 **0.3.2 · Guardado, Santuario y Registro:** oro que se queda, 9 mejoras permanentes, récords, estadísticas y respaldo
+- 🟡 **0.4.0 · Las 6 maestrías + botón de cámara:** Soldado, Demoledor, Ocultista, Hoja de la Noche, Arcanista y Chamán, cada una con su héroe, su ataque y 5 habilidades con efectos de `FX.arc`; botón Cámara (Cerca, Normal, Lejos, Muy lejos), rueda del ratón y pellizco
 
 ### 🔴 URGENTE (lo siguiente, en este orden)
 - ⬜ **0.2.3 · Ajustes de la prueba jugable** · lo que salga de tus partidas: dificultad, ritmo de nivel, joystick, tamaño del héroe
 
 ### 🟠 NÚCLEO DEL JUEGO (lo que lo hace Grim Dawn)
-- ⬜ **0.4.0 · Las 6 maestrías base** 🗂 `FX.arc` · Soldado, Demolicionista, Ocultista, Hoja Nocturna, Arcanista, Chamán, cada una con sus habilidades icónicas y efectos originales
 - ⬜ **0.4.1 · Bestiario del Acto 1** · 10+ familias de enemigos con su comportamiento (a distancia, invocadores, cargas, explosivos) y héroes con nombre
 - ⬜ **0.5.0 · Botín, inventario y atributos** 🗂 `UI.arc` + `Text_ES.arc` · rarezas de Grim Dawn, stats de `database.arz`, 13 huecos de equipo, Físico / Astucia / Espíritu, nombres oficiales en español
 - ⬜ **0.5.1 · Equipo visible** · armadura, casco, hombreras y armas cambian el sprite del héroe
@@ -138,11 +138,21 @@ El juego pasa a pensarse para el teléfono **acostado** (pantalla ancha como un 
 
 ## Fase C · Núcleo del juego
 
-### ⬜ 0.4.0 · Las 6 maestrías base 🗂
+### 🟡 0.4.0 · Las 6 maestrías + cámara
 - Soldado, Demolicionista, Ocultista, Hoja Nocturna, Arcanista y Chamán: elegir al empezar, 6-8 habilidades automáticas cada una (Golpe de Fuego, Granada Térmica, Descarga Funesta, Arco de Hojas, Misil Replicante de Panetti, Enjambre Devorador…) y sus pasivas.
 - Efectos originales de `FX.arc` (reemplazan los provisionales), sprites del héroe con el arma de cada maestría (pistola, foco, dos dagas, arma a dos manos).
 - Tipos de daño de Grim Dawn: físico, perforante, fuego, frío, rayo, ácido, vitalidad, caos y éter, con resistencias por enemigo.
 - ✔ cada maestría jugable de principio a jefe.
+- **Hecho:** motor de habilidades por tipos (`arco`, `proj`, `onda`, `nova`, `dash`, `lobo`, `cielo`, `cadena`, `zona`, `aura`, `orbit`, `torreta`, `mascota`, `buff`, `onhit`) con nivel 1-6 (+25% daño, −8% enfriamiento, saltos en el 3 y el 6). 36 habilidades con nombres oficiales:
+  - **Soldado** (espada y escudo): Ataque de espada, Ola de Fuerza, Grito de Guerra, Blitz, Hoja en Arco, Ira de Oleron.
+  - **Demoledor** (pistola): Disparo de pistola, Golpe de Fuego, Granada, Lata Bomba, Trampa de Mortero, Mina de Termita.
+  - **Ocultista** (heroína, cetro y foco): Descarga de Caos, Invocar Familiar (cuervo), Invocar Sabueso Infernal, Plaga Sangrienta, Sello de Consumo, Maldición de Debilidad.
+  - **Hoja de la Noche** (heroína, dos espadas): Cuchillas Dobles, Barrera de Cuchillas, Cuchillas Fantasmales, Anillo de Acero, Golpe de las Sombras, Trampa de Cuchillas.
+  - **Arcanista** (cetro y foco): Descarga Arcana, Misil Replicador de Panetti, Fragmento de Cielo de Trozan, Tempestad de Callidor, Rayo Etéreo de Albrecht, Congelación de Olexra.
+  - **Chamán** (hacha a dos manos): Hachazo, Tótem de Tormenta, Enjambre Devorador, Invocar Espinas de Brezo, Golpe Primigenio, Viento Demoníaco.
+- 5 héroes nuevos horneados (pistola, cetro y foco, dos espadas, hacha a dos manos; 2 con la heroína), 3 mascotas (cuervo, sabueso infernal, gólem de brezo), mortero, tótem, mina, granada y lata de `FX.arc`; 30 texturas de efectos originales (fuego, explosión, rayos, hielo, cuchillas, runas, enjambre…) y 34 sonidos nuevos de las 6 clases.
+- Los sistemas de partículas `.pfx` no se interpretan todavía: los efectos se arman con las texturas originales de esos mismos sistemas.
+- **Cámara:** botón en pantalla con 4 distancias (Cerca, Normal, Lejos, Muy lejos), rueda del ratón y pellizco con dos dedos; se guarda en Opciones.
 
 ### ⬜ 0.4.1 · Bestiario del Acto 1
 - 10+ familias nuevas con comportamiento: a distancia (esqueletos arqueros, rifles), invocadores (reanimadores), cargas (trolls, jabalíes), explosivos (zombis hinchados), enjambres (insectos), voladores (arpías).

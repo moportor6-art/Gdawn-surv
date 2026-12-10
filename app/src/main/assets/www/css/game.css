@@ -43,6 +43,11 @@ button.big { background:linear-gradient(#6b5228,#3d2e16); border-color:var(--gol
 .sub { color:var(--dim); margin:6px 0 10px; font-size:13px; }
 .hero-pick { display:flex; gap:10px; align-items:center; text-align:left; background:rgba(0,0,0,.25); border:1px solid var(--line); border-radius:4px; padding:6px 10px; margin-bottom:14px; }
 .hero-pick canvas { width:120px; height:126px; flex:none; }
+.hero-pick .flecha { min-height:60px; padding:4px 8px; flex:none; }
+.hero-pick .hp-txt { flex:1; }
+.hp-sk { font-size:12px !important; color:var(--gold) !important; margin-top:4px !important; }
+#bCam { pointer-events:auto; min-height:36px; padding:4px 10px; font-size:13px; }
+#camToast { position:fixed; top:40%; left:50%; transform:translateX(-50%); color:var(--gold2); font-size:18px; text-shadow:0 2px 3px #000; pointer-events:none; transition:opacity .4s; }
 .hero-pick h3 { margin:0 0 4px; color:var(--gold2); font-weight:normal; }
 .hero-pick p { margin:0; font-size:13px; color:var(--dim); }
 .tip { font-size:13px; color:var(--dim); margin:14px 0 4px; }

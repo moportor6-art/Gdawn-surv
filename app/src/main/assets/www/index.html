@@ -16,6 +16,7 @@
     <div class="hp"><div id="hpFill"></div><span id="hpTxt">100/100</span></div>
     <div id="timer">00:00</div>
     <div class="stats"><span id="kills">0</span> bajas · <span id="gold">0</span> oro</div>
+    <button id="bCam" aria-label="Cámara">Cámara</button>
     <button id="bPause" aria-label="Pausa">II</button>
   </div>
   <div id="skills"></div>
@@ -28,17 +29,20 @@
 <section id="menu" class="screen">
   <div class="card title">
     <h1>Grim Dawn<br><span>Survivor</span></h1>
-    <p class="sub">v0.3.2 · escenario y Santuario</p>
+    <p class="sub">v0.4 · las 6 maestrías</p>
     <div class="hero-pick">
+      <button id="mPrev" class="flecha" aria-label="Maestría anterior">◀</button>
       <canvas id="menuHero" width="200" height="210"></canvas>
-      <div>
-        <h3>Soldado</h3>
-        <p>Maestría de combate cuerpo a cuerpo. Espada, escudo y fuego.</p>
+      <div class="hp-txt">
+        <h3 id="mNombre">Soldado</h3>
+        <p id="mDesc">Maestría de combate cuerpo a cuerpo.</p>
+        <p id="mSkills" class="hp-sk"></p>
       </div>
+      <button id="mNext" class="flecha" aria-label="Maestría siguiente">▶</button>
     </div>
     <button id="bStart" class="big">Comenzar</button>
     <div class="btns"><button id="bSant">Santuario</button><button id="bReg">Registro</button><button id="bMenuOpc">Opciones</button><button id="bSalir">Salir</button></div>
-    <p class="tip">Muévete con el dedo en cualquier parte de la pantalla, o con WASD. El héroe ataca solo. Sobrevive 5 minutos y derrota al jefe.</p>
+    <p class="tip">Muévete con el dedo en cualquier parte de la pantalla, o con WASD. Elige tu maestría con las flechas. El héroe ataca solo. Sobrevive 5 minutos y derrota al jefe.</p>
     <p class="best" id="best"></p>
     <a class="link" href="viewer.html">Visor de sprites</a>
   </div>

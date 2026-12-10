@@ -10,7 +10,7 @@ const GUARDADO = (() => {
   function normalizar(x) {
     const n = nuevo();
     if (!x || typeof x !== 'object') return n;
-    n.oro = Math.max(0, +x.oro || 0);
+    n.oro = Math.max(0, +x.oro || 0); if (x.maestria) n.maestria = x.maestria;
     n.compras = Object.assign({}, x.compras);
     Object.assign(n.records, x.records); Object.assign(n.total, x.total);
     n.total.bajas = Object.assign({}, x.total && x.total.bajas);

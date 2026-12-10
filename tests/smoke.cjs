@@ -57,7 +57,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.screenshot({ path: `${OUT}/3-partida.png` });
   });
   await paso('habilidades y subir de nivel', async () => {
-    await page.evaluate(() => { for (const k of ['onda', 'barrera', 'grito', 'blitz', 'fuego']) GDdbg.lv(k); GDdbg.G.P.hp = 1e9; GDdbg.G.P.maxhp = 1e9; });
+    await page.evaluate(() => { for (const k of GD.MAESTRIAS[GDdbg.G.maestria].skills) GDdbg.lv(k); GDdbg.G.P.hp = 1e9; GDdbg.G.P.maxhp = 1e9; });
     await page.evaluate(() => { const G = GDdbg.G; G.xp = G.xpNext - 0.5; });
     await page.waitForTimeout(3000);
     await page.evaluate(() => { const G = GDdbg.G; const f = G.foes.find(f => !f.dead); if (f) { G.orbs.push({ x: G.P.x, y: G.P.y, v: 50, kind: 'xp' }); } });
@@ -86,6 +86,25 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.click('#bRetry'); await page.waitForFunction(() => GDdbg.G.t > 0.2);
     await page.evaluate(() => { const G = GDdbg.G; G.P.hp = 1; G.st.armor = 0; G.st.regen = 0; GDdbg.spawn('zombie', 30, 30); });
     await esperar('#over'); await page.screenshot({ path: `${OUT}/7-derrota.png` });
+  });
+  await paso('6 maestrías y cámara', async () => {
+    await page.click('#bMenu'); await visible('#bStart');
+    for (const m of ['soldado', 'demoledor', 'ocultista', 'nocturna', 'arcanista', 'chaman']) {
+      await page.evaluate(m => { GUARDADO.datos.maestria = m; }, m);
+      await page.click('#mNext'); await page.click('#mPrev');
+      await page.evaluate(() => { GDdbg.G && (GDdbg.G.viejo = true); });
+      await page.click('#bStart'); await page.waitForFunction(() => GDdbg.G && !GDdbg.G.viejo && GDdbg.G.t > 0.2);
+      await page.evaluate(m => { const G = GDdbg.G, M = GD.MAESTRIAS[m]; for (const k of [M.base, ...M.skills]) G.sk[k] = 6; G.P.hp = G.P.maxhp = 1e9; GDdbg.spawn('zombie', 40, 220); GDdbg.spawn('skeleton', 20, 260); }, m);
+      for (let i = 0; i < 16; i++) { await page.waitForTimeout(200); if (await page.isVisible('#levelup')) await page.click('.choice >> nth=0'); }
+      const usadas = await page.evaluate(() => Object.keys(GDdbg.G.dmgBy).length);
+      await page.screenshot({ path: `${OUT}/8b-${m}.png` });
+      if (usadas < 3) throw new Error(m + ': solo hicieron daño ' + usadas + ' habilidades');
+      await page.keyboard.press('Escape'); await visible('#pause'); await page.click('#bQuit'); await visible('#over'); await page.click('#bMenu'); await visible('#bStart');
+    }
+    await page.evaluate(() => { GDdbg.G.viejo = true; }); await page.click('#bStart'); await page.waitForFunction(() => !GDdbg.G.viejo && GDdbg.G.t > 0.2);
+    const z0 = await page.evaluate(() => OPC.datos.zoom); await page.click('#bCam');
+    if ((await page.evaluate(() => OPC.datos.zoom)) === z0) throw new Error('el botón de cámara no cambió la distancia');
+    await page.keyboard.press('Escape'); await page.click('#bQuit'); await visible('#over');
   });
   await paso('sonido cargado', async () => {
     const man = await page.evaluate(() => fetch('assets/manifest.json').then(r => r.json()));

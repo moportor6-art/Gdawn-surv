@@ -55,6 +55,39 @@ CHARS = {
                'death': C + 'enemies/rifthound/anm/rifthound01a_death_a01.anm'}),
 }
 
+IT = 'items/gearweapons/'
+HM = [C + 'pc/hero_00_body.msh', C + 'pc/hero_00.msh']
+HW = [C + 'pc/heroine_00_body.msh', C + 'pc/heroine_00_head.msh', C + 'pc/heroine_00_hair.msh']
+A1, A2 = C + 'pc/anm/hero01_', C + 'pc/anm_heroine/heroine01_'
+CHARS.update({
+    'hero_demoledor': dict(meshes=HM, attach=[(IT + 'guns1h/gun1h_003a_01.msh', 'Bip01 R Weapon')], scale=1.0,
+        anims={'idle': A1 + 'gun1h_combat_idle.anm', 'run': A1 + 'gun1h_run.anm', 'attack': A1 + 'gun1h_attack_a01.anm',
+               'hit': A1 + 'gun1h_gethit_a01.anm', 'death': A1 + 'death_a.anm'}),
+    'hero_ocultista': dict(meshes=HW, attach=[(IT + 'caster/scepter1h_002a_01.msh', 'Bip01 R Weapon'), (IT + 'focus/focus_001a_03.msh', 'Bip01 L Weapon')], scale=1.0,
+        anims={'idle': A2 + 'sword1h_idlecombat.anm', 'run': A2 + 'sword1h_run.anm', 'attack': A2 + 'sword1h_spellattack_a01.anm',
+               'hit': A2 + 'sword1h_gethit_a01.anm', 'death': A2 + 'death_a.anm'}),
+    'hero_nocturna': dict(meshes=HW, attach=[(IT + 'swords1h/sword1h_007a.msh', 'Bip01 R Weapon'), (IT + 'swords1h/sword1h_009a.msh', 'Bip01 L Weapon')], scale=1.0,
+        anims={'idle': A2 + 'sworddw_combat_idle.anm', 'run': A2 + 'sworddw_run.anm', 'attack': A2 + 'sworddw_attack_handlr_a01.anm',
+               'hit': A2 + 'sworddw_gethit_a01.anm', 'death': A2 + 'death_a.anm'}),
+    'hero_arcanista': dict(meshes=HM, attach=[(IT + 'caster/scepter1h_001a_01.msh', 'Bip01 R Weapon'), (IT + 'focus/focus_001c_01.msh', 'Bip01 L Weapon')], scale=1.0,
+        anims={'idle': A1 + 'sword1h_idlecombat.anm', 'run': A1 + 'sword1h_run.anm', 'attack': A1 + 'sword1h_spellattack_a01.anm',
+               'hit': A1 + 'sword1h_gethit_a01.anm', 'death': A1 + 'death_a.anm'}),
+    'hero_chaman': dict(meshes=HM, attach=[(IT + 'melee2h/axe2h_003a_01.msh', 'Bip01 R Weapon')], scale=1.0,
+        anims={'idle': A1 + 'sword2h_idlecombat_a01.anm', 'run': A1 + 'sword2h_run_a01.anm', 'attack': A1 + 'sword2h_attack_a01.anm',
+               'hit': A1 + 'sword2h_gethit_a01.anm', 'death': A1 + 'death_a.anm'}),
+    'pet_sabueso': dict(meshes=[C + 'enemies/hellhound/hellhound01a.msh'], scale=0.5,
+        anims={'idle': C + 'enemies/hellhound/anm/hellhound_combatidle_a01.anm', 'run': C + 'enemies/hellhound/anm/hellhound_run_a01.anm',
+               'attack': C + 'enemies/hellhound/anm/hellhound_attack_a01.anm'}),
+    'pet_cuervo': dict(meshes=[C + 'enemies/raven/raven01.msh'], scale=1.3,
+        anims={'idle': C + 'enemies/raven/anm/raven_idle_a01.anm', 'run': C + 'enemies/raven/anm/raven_run_a01.anm',
+               'attack': C + 'enemies/raven/anm/raven_attack_a01.anm'}),
+    'pet_brezo': dict(meshes=[C + 'enemies/thornedhorror/briarthornhorrora01.msh'], scale=0.45,
+        anims={'idle': C + 'enemies/thornedhorror/anm/thornedhorrora01_idle_01.anm', 'run': C + 'enemies/thornedhorror/anm/thornedhorrora01_run_01.anm',
+               'attack': C + 'enemies/thornedhorror/anm/thornedhorrora01_attack_01.anm'}),
+})
+FXMESH = {'mortero': 'fx/meshfx/mortartrap01a.msh', 'totem': 'fx/meshfx/totem_lightning01.msh', 'mina': 'fx/meshfx/mineflare01.msh',
+          'granada': 'fx/meshfx/grenado.msh', 'lata': 'fx/meshfx/canister_bomb.msh'}
+
 FLOORS = ['earth/forestdirtdebris01.tex', 'earth/dirtmossy01.tex', 'earth/dirtgravelybrown01.tex',
           'earth/soilforestroots01.tex', 'earth/leaflittermaplebrown01.tex', 'earth/dirtcrackedweeds01.tex']
 
@@ -139,13 +172,13 @@ PROPS = {'barrel': 'items/chests/breakables/barrel_wood01.msh',
          'bonepile': 'items/chests/breakables/chest_bonepile01a.msh'}
 
 
-def bake_props(R, out):
+def bake_props(R, out, table=None):
     os.makedirs(out, exist_ok=True); res = {}
     oscale = PPU * SS * 2.0 / RSIZE; center = (0, 1.2, 0)
     cp, sp = math.cos(math.radians(PITCH)), math.sin(math.radians(PITCH))
     oy_ndc = (cp * (0 - center[1])) * oscale
     gx, gy = RSIZE / 2, RSIZE / 2 * (1 - oy_ndc)
-    for name, path in PROPS.items():
+    for name, path in (table or PROPS).items():
         m = G.Mesh(A.get(path)); parts = []
         for (mat, st, cnt, sv, pal) in m.sections:
             t = m.mats[mat][1].get('baseTexture') if mat < len(m.mats) else None
