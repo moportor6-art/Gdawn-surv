@@ -9,7 +9,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
-  const page = await browser.newPage({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, hasTouch: true });
+  const page = await browser.newPage({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, hasTouch: true });
   const errores = [];
   page.on('pageerror', e => errores.push('error: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
@@ -73,6 +73,21 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.click('#bRetry'); await page.waitForFunction(() => GDdbg.G.t > 0.2);
     await page.evaluate(() => { const G = GDdbg.G; G.P.hp = 1; G.st.armor = 0; G.st.regen = 0; GDdbg.spawn('zombie', 30, 30); });
     await esperar('#over'); await page.screenshot({ path: `${OUT}/7-derrota.png` });
+  });
+  await paso('sonido cargado', async () => {
+    const man = await page.evaluate(() => fetch('assets/manifest.json').then(r => r.json()));
+    if (!man.sounds || Object.keys(man.sounds).length < 20 || !man.music || !man.music.combate) throw new Error('faltan sonidos o música en el manifiesto');
+    for (const [k, fs] of Object.entries(man.sounds)) for (const f of fs) if (!fs.length || !require('fs').existsSync(path.join(WWW, 'assets/sfx', f))) throw new Error('falta sonido ' + f);
+    for (const f of Object.values(man.music)) if (!require('fs').existsSync(path.join(WWW, 'assets/music', f))) throw new Error('falta música ' + f);
+  });
+  await paso('pantalla vertical', async () => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.click('#bMenu'); await visible('#bStart'); await page.screenshot({ path: `${OUT}/9-vertical-menu.png` });
+    await page.click('#bStart'); await page.waitForFunction(() => GDdbg.G.t > 0.5);
+    await page.evaluate(() => { const G = GDdbg.G; G.orbs.push({ x: G.P.x, y: G.P.y, v: 6, kind: 'xp' }); });
+    await esperar('#levelup'); await page.screenshot({ path: `${OUT}/9-vertical-nivel.png` });
+    while (await page.isVisible('#levelup')) { await page.click('.choice >> nth=0'); await page.waitForTimeout(150); }
+    await page.setViewportSize({ width: 915, height: 412 });
   });
   await paso('visor de sprites', async () => {
     await page.goto(HOST + 'viewer.html'); await page.waitForTimeout(1500); await page.screenshot({ path: `${OUT}/8-visor.png` });

@@ -10,7 +10,7 @@ const O = OPC.datos;
 let DPR = Math.min(window.devicePixelRatio || 1, OPC.dprMax());
 let W = 0, H = 0;
 function resize() { DPR = Math.min(window.devicePixelRatio || 1, OPC.dprMax()); W = cv.width = Math.round(innerWidth * DPR); H = cv.height = Math.round(innerHeight * DPR); }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { resize(); if (typeof joyEstilo === 'function' && state) joyEstilo(); }); resize();
 OPC.alCambiar(k => { if (k === 'calidad') resize(); if (k === 'joy' || k === 'joyModo') joyEstilo(); });
 
 const store = { get(k, d) { try { const v = localStorage.getItem('gds_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -78,7 +78,7 @@ function joyCentro() { const r = JB.getBoundingClientRect(); return [r.left + r.
 cv.addEventListener('pointerdown', e => {
   if (state !== 'play' || joy.id !== null) return;
   if (O.joyModo === 'fijo') { if (e.clientX > innerWidth * 0.6) return; [joy.ox, joy.oy] = joyCentro(); }
-  else { joy.ox = e.clientX; joy.oy = e.clientY; JB.style.left = e.clientX + 'px'; JB.style.top = e.clientY + 'px'; }
+  else { if (innerWidth > innerHeight && e.clientX > innerWidth * 0.55) return; joy.ox = e.clientX; joy.oy = e.clientY; JB.style.left = e.clientX + 'px'; JB.style.top = e.clientY + 'px'; }
   joy.id = e.pointerId; joy.x = joy.y = 0; JB.classList.remove('hide'); JK.style.transform = ''; moverJoy(e);
 });
 function moverJoy(e) { let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const l = Math.hypot(dx, dy), m = 50 * (JOYK[O.joy] || 1);
@@ -86,6 +86,8 @@ function moverJoy(e) { let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; con
 cv.addEventListener('pointermove', e => { if (e.pointerId === joy.id) moverJoy(e); });
 const endJoy = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; JK.style.transform = ''; if (O.joyModo !== 'fijo') JB.classList.add('hide'); };
 cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
+
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.classList.contains('choice')) AUDIO.sfx('boton', 'interfaz', 0.7); });
 
 // ---------------------------------------------------------------- state
 let state = 'load', G = null;
@@ -123,16 +125,18 @@ function recalc() {
 // ---------------------------------------------------------------- spawning
 function spawnFoe(type, opts = {}) {
   const d = GD.ENEMIES[type], ang = opts.ang ?? rnd(0, Math.PI * 2);
-  const dist = opts.dist ?? (Math.max(W, H / SQ) / (opts.zoom || zoomNow()) / 2 + rnd(60, 220));
+  const dist = opts.dist ?? (viewR() + rnd(60, 220));
   const tm = 1 + G.t / 60 * 0.38 + (G.endless ? (G.t - GD.RUN_TIME) / 60 * 0.6 : 0);
   const elite = opts.elite || (G.t > 60 && Math.random() < 0.012);
   const f = { type, x: G.P.x + Math.cos(ang) * dist, y: G.P.y + Math.sin(ang) * dist, r: d.r, spd: d.spd * rnd(.9, 1.1), dmg: d.dmg * (1 + G.t / 300),
     hp: d.hp * tm, maxhp: d.hp * tm, xp: d.xp, dir: 0, anim: 'run', at: rnd(0, 2), atk: 0, flash: 0, slow: 0, stun: 0, dead: 0, kx: 0, ky: 0, scale: 1, mass: d.mass, sheetTint: null };
-  if (elite) { f.elite = true; f.hp *= 7; f.maxhp = f.hp; f.r *= 1.3; f.scale = 1.32; f.xp *= 8; f.dmg *= 1.6; f.mass *= 3; f.sheetTint = [230, 170, 60]; }
+  if (elite) { AUDIO.sfx('grito_' + type, 'monstruos', 0.9, 300); f.elite = true; f.hp *= 7; f.maxhp = f.hp; f.r *= 1.3; f.scale = 1.32; f.xp *= 8; f.dmg *= 1.6; f.mass *= 3; f.sheetTint = [230, 170, 60]; }
   if (opts.boss) { const B = GD.BOSS; Object.assign(f, { boss: true, hp: B.hp * (1 + G.t / 600), maxhp: B.hp * (1 + G.t / 600), spd: B.spd, dmg: B.dmg, xp: B.xp, r: B.r, scale: B.scale, mass: 50, sheetTint: B.tint }); }
   G.foes.push(f); return f;
 }
-function zoomNow() { return O.zoom * DPR * SPR; }
+// el héroe mide lo mismo acostado o de pie: se escala con el lado corto (412 px = teléfono)
+function zoomNow() { return O.zoom * DPR * SPR * clamp(Math.min(innerWidth, innerHeight) / 412, 0.9, 2.2); }
+function viewR() { return Math.hypot(W / 2, H / 2 / SQ) / zoomNow(); }
 
 function director(dt) {
   const t = G.t;
@@ -145,7 +149,7 @@ function director(dt) {
   if (t >= G.nextHorde) { // encircling horde
     G.nextHorde += 60; const type = t < 120 ? 'zombie' : t < 200 ? 'skeleton' : 'rifthound', n = 28 + Math.floor(t / 15);
     for (let i = 0; i < n; i++) spawnFoe(type, { ang: i / n * Math.PI * 2 });
-    banner(t < 120 ? 'Una horda de muertos se acerca' : t < 200 ? 'Los esqueletos se levantan' : 'Rifthounds atraviesan la grieta');
+    banner(t < 120 ? 'Una horda de muertos se acerca' : t < 200 ? 'Los esqueletos se levantan' : 'Los sabuesos abisales cruzan la grieta');
   }
   if (!G.bossSpawned && t >= GD.BOSS_AT) {
     G.bossSpawned = true; const b = spawnFoe(GD.BOSS.base, { boss: true }); G.boss = b;
@@ -157,7 +161,8 @@ function spawnProp(initial) {
   const kinds = ['barrel', 'barrel', 'barrel_slim', 'crate', 'jug'];
   const k = kinds[Math.floor(Math.random() * kinds.length)];
   const ang = rnd(0, Math.PI * 2), d = initial ? rnd(200, 900) : rnd(700, 1100);
-  G.props.push({ kind: k, x: G.P.x + Math.cos(ang) * d, y: G.P.y + Math.sin(ang) * d, r: 22, hp: 1 });
+  const vr = viewR(); const dd = initial ? d : vr + rnd(80, 300);
+  G.props.push({ kind: k, x: G.P.x + Math.cos(ang) * dd, y: G.P.y + Math.sin(ang) * dd, r: 22, hp: 1 });
 }
 
 // ---------------------------------------------------------------- combat
@@ -165,6 +170,7 @@ function hurtFoe(f, dmg, src, kb = 0, fromX, fromY) {
   if (f.dead) return;
   let crit = Math.random() < G.st.crit; dmg *= G.st.dmg * (crit ? G.st.critMul : 1);
   f.hp -= dmg; f.flash = 0.09; G.dmgBy[src] = (G.dmgBy[src] || 0) + dmg;
+  AUDIO.sfx(f.type === 'skeleton' ? 'golpe_hueso' : 'golpe', 'efectos', 0.45, 55);
   if (kb && !f.boss) { const dx = f.x - fromX, dy = f.y - fromY, l = Math.hypot(dx, dy) || 1; f.kx += dx / l * kb / f.mass; f.ky += dy / l * kb / f.mass; }
   if (O.numeros && G.nums.length < 160) G.nums.push({ x: f.x + rnd(-8, 8), y: f.y, z: 60 * f.scale, v: Math.round(dmg), t: 0, crit });
   if (f.hp <= 0) killFoe(f);
@@ -229,7 +235,7 @@ function updateSkills(dt) {
     for (let i = 0; i < G.blades; i++) {
       const a = G.bladeAng + i / G.blades * Math.PI * 2, bx = P.x + Math.cos(a) * R, by = P.y + Math.sin(a) * R;
       query(bx, by, 40, f => { if (f.dead) return; if ((f.x - bx) ** 2 + (f.y - by) ** 2 > (f.r + 20) ** 2) return;
-        const last = G.bladeHits.get(f) || 0; if (G.t - last < 0.45) return; G.bladeHits.set(f, G.t); hurtFoe(f, dmg, 'barrera', 40, P.x, P.y); });
+        const last = G.bladeHits.get(f) || 0; if (G.t - last < 0.45) return; G.bladeHits.set(f, G.t); AUDIO.sfx('barrera', 'efectos', 0.55, 200); hurtFoe(f, dmg, 'barrera', 40, P.x, P.y); });
     }
   }
   // ---- blitz
@@ -246,7 +252,7 @@ function updateSkills(dt) {
     if (c.grito <= 0) {
       c.grito = 6.5 * (L >= 4 ? 0.8 : 1) * s.cd;
       const R = 210 * (L >= 2 ? 1.2 : 1) * (L >= 6 ? 1.3 : 1) * s.area, dmg = 22 * (L >= 3 ? 1.3 : 1) * (L >= 6 ? 1.3 : 1);
-      G.fx.push({ k: 'ring', x: P.x, y: P.y, r: R, t: 0, life: 0.45, col: '255,120,70' }); G.shake = Math.max(G.shake, 0.18); AUDIO.sfx('grito');
+      G.fx.push({ k: 'ring', x: P.x, y: P.y, r: R, t: 0, life: 0.45, col: '255,120,70' }); G.shake = Math.max(G.shake, 0.18); AUDIO.sfx('grito'); AUDIO.sfx('grito_voz', 'efectos', 0.8);
       query(P.x, P.y, R, f => { if (f.dead || (f.x - P.x) ** 2 + (f.y - P.y) ** 2 > R * R) return; hurtFoe(f, dmg, 'grito', 260, P.x, P.y); f.slow = 2.2; if (L >= 5) f.stun = 1; });
     }
   }
@@ -279,11 +285,11 @@ function startDash(tgt, again) {
   P.dir = dirOf(dx, dy); P.anim = 'run'; P.inv = 0.5; AUDIO.sfx('blitz');
 }
 function breakProp(p) {
-  p.hp = 0; G.fx.push({ k: 'debris', x: p.x, y: p.y, t: 0, life: 0.6, parts: Array.from({ length: 10 }, () => ({ a: rnd(0, 6.28), s: rnd(60, 180), z: rnd(80, 200) })) });
+  p.hp = 0; AUDIO.sfx('romper', 'efectos', 0.7); G.fx.push({ k: 'debris', x: p.x, y: p.y, t: 0, life: 0.6, parts: Array.from({ length: 10 }, () => ({ a: rnd(0, 6.28), s: rnd(60, 180), z: rnd(80, 200) })) });
   const r = Math.random();
   if (r < 0.18) G.orbs.push({ x: p.x, y: p.y, v: 0, kind: 'potion' });
   else if (r < 0.26) G.orbs.push({ x: p.x, y: p.y, v: 0, kind: 'magnet' });
-  else { G.gold += 2 + Math.floor(Math.random() * 6); G.nums.push({ x: p.x, y: p.y, z: 40, v: 'oro', t: 0, gold: true }); }
+  else { AUDIO.sfx('oro', 'interfaz', 0.8); G.gold += 2 + Math.floor(Math.random() * 6); G.nums.push({ x: p.x, y: p.y, z: 40, v: 'oro', t: 0, gold: true }); }
 }
 
 // ---------------------------------------------------------------- update
@@ -323,7 +329,9 @@ function update(dt) {
   }
   G.waves = G.waves.filter(w => w.d < w.range);
 
-  // foes
+  // foes: de vez en cuando uno cercano gruñe
+  G.voxT = (G.voxT || 2) - dt;
+  if (G.voxT <= 0) { G.voxT = rnd(1.8, 3.5); const f = G.foes[Math.floor(Math.random() * G.foes.length)]; if (f && !f.dead && Math.hypot(f.x - P.x, f.y - P.y) < 600) AUDIO.sfx('grito_' + f.type, 'monstruos', 0.45, 400); }
   const sep = [];
   for (const f of G.foes) {
     if (f.dead) { f.at += dt; continue; }
@@ -345,7 +353,7 @@ function update(dt) {
     query(f.x, f.y, f.r * 2, o => { if (o === f || o.dead) return; const ex = f.x - o.x, ey = f.y - o.y, dd = ex * ex + ey * ey, rr = (f.r + o.r) * 0.85;
       if (dd < rr * rr && dd > 0.01) { const dl = Math.sqrt(dd), push = (rr - dl) * 0.5 * (o.mass / (f.mass + o.mass)); f.x += ex / dl * push; f.y += ey / dl * push; } });
     // despawn far stragglers (respawn around)
-    if (!f.boss && d > 1800) { const a = rnd(0, 6.28), r = 900; f.x = P.x + Math.cos(a) * r; f.y = P.y + Math.sin(a) * r; }
+    if (!f.boss && d > Math.max(1800, viewR() * 1.7)) { const a = rnd(0, 6.28), r = viewR() + 120; f.x = P.x + Math.cos(a) * r; f.y = P.y + Math.sin(a) * r; }
   }
   G.foes = G.foes.filter(f => !f.dead || (O.cadaveres && f.at < 3.2));
 
@@ -358,13 +366,13 @@ function update(dt) {
       o.got = true;
       if (o.kind === 'xp') gainXp(o.v);
       else if (o.kind === 'potion') { AUDIO.sfx('pocion', 'interfaz'); P.hp = Math.min(P.maxhp, P.hp + P.maxhp * 0.35); G.fx.push({ k: 'ring', x: P.x, y: P.y, r: 70, t: 0, life: 0.4, col: '255,80,80' }); }
-      else if (o.kind === 'magnet') { for (const q of G.orbs) if (q.kind === 'xp') q.pull = true; G.fx.push({ k: 'ring', x: P.x, y: P.y, r: 260, t: 0, life: 0.5, col: '120,180,255' }); }
+      else if (o.kind === 'magnet') { AUDIO.sfx('iman', 'interfaz'); for (const q of G.orbs) if (q.kind === 'xp') q.pull = true; G.fx.push({ k: 'ring', x: P.x, y: P.y, r: 260, t: 0, life: 0.5, col: '120,180,255' }); }
     }
   }
   G.orbs = G.orbs.filter(o => !o.got);
 
   // props
-  G.props = G.props.filter(p => p.hp > 0 && Math.hypot(p.x - P.x, p.y - P.y) < 1500);
+  G.props = G.props.filter(p => p.hp > 0 && Math.hypot(p.x - P.x, p.y - P.y) < Math.max(1500, viewR() * 1.8));
   G.nextProp -= dt; if (G.nextProp <= 0 && G.props.length < 12) { spawnProp(false); G.nextProp = 4; }
 
   // fx & numbers
@@ -561,15 +569,15 @@ function hud(dt, fps) {
 // ---------------------------------------------------------------- flow
 function show(id, on) { $(id).classList.toggle('hide', !on); }
 function start() {
-  newGame(); state = 'play'; joyEstilo(); AUDIO.tema('combate'); show('menu', false); show('over', false); show('hud', true); show('bossBar', false); banners = []; banner('Sobrevive');
+  newGame(); state = 'play'; joyEstilo(); AUDIO.tema('combate'); AUDIO.ambiente('bosque'); show('menu', false); show('over', false); show('hud', true); show('bossBar', false); banners = []; banner('Sobrevive');
   last = performance.now();
 }
 function die() {
-  state = 'over'; endJoyForce(); OPC.vibrar(300); AUDIO.sfx('muerte_heroe'); G.P.anim = 'death'; G.P.at = 0; G.P.arate = 1;
+  state = 'over'; endJoyForce(); OPC.vibrar(300); AUDIO.sfx('muerte_heroe'); AUDIO.remate('derrota'); AUDIO.ambiente(null); G.P.anim = 'death'; G.P.at = 0; G.P.arate = 1;
   setTimeout(() => results(false), 1400);
   state = 'dying';
 }
-function victory() { if (state !== 'play') return; state = 'over'; endJoyForce(); results(true); }
+function victory() { if (state !== 'play') return; state = 'over'; endJoyForce(); AUDIO.remate('victoria'); AUDIO.ambiente(null); results(true); }
 function results(win) {
   state = 'over';
   const best = store.get('best', 0); if (G.t > best) store.set('best', G.t);
@@ -590,7 +598,7 @@ function togglePause() {
 }
 $('bStart').onclick = start; $('bRetry').onclick = start;
 $('bMenu').onclick = () => toMenu();
-function toMenu() { show('over', false); show('pause', false); show('hud', false); show('menu', true); state = 'menu'; endJoyForce(); updateBest(); AUDIO.tema('menu'); }
+function toMenu() { show('over', false); show('pause', false); show('hud', false); show('menu', true); state = 'menu'; endJoyForce(); updateBest(); AUDIO.tema('menu'); AUDIO.ambiente(null); }
 $('bMenuOpc').onclick = () => UIOPC.abrir(() => {});
 $('bPauseOpc').onclick = () => { show('pause', false); UIOPC.abrir(() => show('pause', true)); };
 $('bSalir').onclick = () => { $('salirWeb').textContent = NATIVO ? 'Tus récords y opciones quedan guardados.' : 'En el navegador, cierra la pestaña para salir.'; show('salir', true); };
@@ -598,7 +606,7 @@ $('bSalirNo').onclick = () => show('salir', false);
 $('bSalirSi').onclick = () => { try { if (NATIVO && NATIVO.salir) return NATIVO.salir(); } catch (e) { /* nada */ } window.close(); show('salir', false); };
 $('bQuit').onclick = () => { show('pause', false); results(false); };
 $('bResume').onclick = togglePause; $('bPause').onclick = togglePause;
-$('bEndless').onclick = () => { G.endless = true; show('over', false); state = 'play'; joyEstilo(); banner('Modo sin fin'); last = performance.now(); };
+$('bEndless').onclick = () => { AUDIO.tema('jefe'); AUDIO.ambiente('bosque'); G.endless = true; show('over', false); state = 'play'; joyEstilo(); banner('Modo sin fin'); last = performance.now(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 // Android: botón atrás (lo pregunta MainActivity) y minimizar
 window.psBack = () => {

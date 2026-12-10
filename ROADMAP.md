@@ -4,15 +4,16 @@
 
 ✅ hecho y subido · 🟡 hecho, falta probar en tu celular · ⬜ pendiente · 🗂 necesita archivos del juego
 
-### YA HECHO (0.1 → 0.2.1)
+### YA HECHO (0.1 → 0.3.0)
 - ✅ **0.1 · Prueba de recursos:** extractor `.arc`, texturas `.tex`, modelos `.msh`, animaciones `.anm` con skinning; sprites de 8 direcciones del héroe Soldier (espada y escudo), zombie, esqueleto, rata de hueso y rifthound; visor web
 - 🟡 **0.2 · Prueba jugable:** joystick, auto-ataque, 6 habilidades del Soldado, 8 pasivas, oleadas, hordas, élites, jefe Rifthound Alfa, orbes de XP, pociones, imán, oro, rompibles, subir de nivel, resultados, modo sin fin
 - 🟡 **0.2.1 · APK y actualizador:** APK de Android con el actualizador de Ragnarok Survivor (Releases de GitHub), prueba automática antes de publicar, opciones de Gráficos, Sonido, Controles y Actualizador, botón atrás
 
+- 🟡 **0.2.2 · Pantalla horizontal panorámica + vertical** (sale junto con la 0.3.0): horizontal predeterminada, vertical en Opciones → Gráficos → Pantalla
+- 🟡 **0.3.0 · Sonido real:** música, ambiente y efectos originales de `Sound.arc`; nombres oficiales en español de `Text_ES.arc`
+
 ### 🔴 URGENTE (lo siguiente, en este orden)
-- ⬜ **0.2.2 · Pantalla horizontal panorámica + vertical** · el juego se diseña para el teléfono acostado (pantalla ancha tipo monitor, pero más alargada: 19.5:9 / 20:9) y también funciona de pie. Ver detalle abajo
 - ⬜ **0.2.3 · Ajustes de la prueba jugable** · lo que salga de tus partidas: dificultad, ritmo de nivel, joystick, tamaño del héroe
-- ⬜ **0.3.0 · Sonido real** 🗂 `Sound.arc`: golpes, habilidades, monstruos, interfaz, música de menú, combate y jefe, ambiente de bosque
 - ⬜ **0.3.1 · Escenario de Grim Dawn** · árboles, rocas, ruinas y cercas reales de Level Art, terreno mezclado, luz y niebla; los objetos estorban el paso
 - ⬜ **0.3.2 · Guardado y progreso entre partidas** · oro que se queda, récords por mapa, estadísticas totales, respaldo exportable
 
@@ -64,10 +65,10 @@ Cada versión sube el número en `app/build.gradle` (`def version`) y se marca a
 | `Items.arc` | armas, armaduras, íconos, rompibles | ✅ recibido |
 | `Level Art.arc`, `Terrain Textures.arc`, `Levels.arc` | escenario, pisos, mapas | ✅ recibido |
 | `database.arz` | stats reales | ✅ recibido |
-| `Sound.arc` (1.41 GB) | efectos, música y ambiente | ⬜ para 0.3.0 |
-| `FX.arc` (74 MB) | efectos de habilidades | ⬜ para 0.4.0 |
-| `UI.arc` (232 MB) | interfaz, íconos de habilidades | ⬜ para 0.5.0 |
-| `Text_ES.arc` (2.3 MB) | nombres y textos oficiales en español | ⬜ para 0.5.0 |
+| `Sound.arc` (1.41 GB) | efectos, música y ambiente | ✅ recibido (usado en 0.3.0) |
+| `FX.arc` (74 MB) | efectos de habilidades | ✅ recibido (para 0.4.0) |
+| `UI.arc` (232 MB) | interfaz, íconos de habilidades | ✅ recibido (para 0.5.0) |
+| `Text_ES.arc` (2.3 MB) | nombres y textos oficiales en español | ✅ recibido (nombres ya en uso) |
 | `survivalmode1-3` | Crisol | ⬜ para 0.8 |
 | `gdx1`, `gdx2`, `gdx3` | expansiones | ⬜ para 0.9 |
 
@@ -96,7 +97,7 @@ No hacen falta: `Fonts.arc`, `Shaders.arc`, `Conversations.arc`, `Quests.arc`, `
 
 ## Fase B · Urgente
 
-### ⬜ 0.2.2 · Pantalla horizontal panorámica + vertical
+### 🟡 0.2.2 · Pantalla horizontal panorámica + vertical
 El juego pasa a pensarse para el teléfono **acostado** (pantalla ancha como un monitor, pero más alargada: 19.5:9, 20:9), que será el modo principal. De pie (vertical) sigue funcionando, pero ya no es el diseño base.
 - **Arranque y orientación:** la APK abre en horizontal (`sensorLandscape`). Opción **Orientación**: Horizontal (por defecto) · Girar con el teléfono · Vertical. Girar a mitad de partida no reinicia la partida.
 - **Cámara:** el tamaño del héroe se calcula con el lado corto de la pantalla, así se ve igual de grande acostado o de pie; en horizontal se ve más mundo a los lados. Las apariciones de enemigos y el despawn usan el área visible real (que no salgan dentro de la vista en pantallas muy anchas).
@@ -106,16 +107,18 @@ El juego pasa a pensarse para el teléfono **acostado** (pantalla ancha como un 
 - **Joystick:** el fijo se recoloca al girar; el flotante solo aparece en la mitad izquierda en horizontal (la derecha queda libre para botones futuros).
 - **PC:** en monitores 16:9 y ultrawide se ve como en el teléfono acostado.
 - ✔ prueba automática en 915×412 (horizontal) y 412×915 (vertical): menú, opciones, partida, subir de nivel, jefe y fin sin nada cortado; capturas de ambas.
+- **Hecho:** APK en `sensorLandscape`; opción **Pantalla** en Opciones → Gráficos (Horizontal recomendada · Vertical · Girar con el teléfono; quien tenía «auto» pasa a horizontal); cámara escalada por el lado corto; apariciones y despawn según el área visible; márgenes seguros de la muesca; menú, subir de nivel (3 cartas lado a lado), opciones (pestañas a la izquierda) y resultados en dos columnas; joystick flotante solo en la mitad izquierda en horizontal.
 
 ### ⬜ 0.2.3 · Ajustes de la prueba jugable
 - Lo que reportes de tus partidas en el celular: dificultad por minuto, curva de experiencia, daño de cada habilidad, sensación del joystick, tamaño del héroe y de los enemigos, legibilidad de los números.
 - Héroe que se distinga mejor del suelo (contorno sutil o más luz), si hace falta.
 - ✔ simulación de 5 min con bot: nivel 12-18 al llegar al jefe, sin morir antes del minuto 2 sin mejoras defensivas.
 
-### ⬜ 0.3.0 · Sonido real 🗂
+### 🟡 0.3.0 · Sonido real
 - Extraer de `Sound.arc`: espada (corte, golpe), fuego, onda, blitz, grito, golpe recibido, muerte y ataque de cada enemigo, subir de nivel, poción, oro, botones; música de menú, combate y jefe; ambiente de bosque y viento.
 - Convertir a `.ogg` en `assets/sfx/` y `assets/music/`, listados en `manifest.json` (`sounds`, `music`); `js/audio.js` ya está listo (5 buses de volumen, variación de tono, límite para no saturar con cientos de enemigos).
 - ✔ cada habilidad y cada enemigo con sonido; los volúmenes de Opciones se respetan; silencio al minimizar.
+- **Hecho** (`tools/bake_sounds.py`, 32 efectos con 1-4 variantes y 7 temas, 14.6 MB): espada y golpes (carne y hueso), Golpe de Fuego, Ola de Fuerza, Barrera de Cuchillas, Blitz y Grito de Guerra (con su grito), herido y muerte del héroe, gruñidos, ataques y muertes de cada enemigo, aviso de jefe (Némesis), barriles al romperse, oro, poción, imán, subir de nivel y botones. Música: Devil's Crossing (menú), Infested Farmland y Headed Out alternándose (combate), tema de jefe Loggy, remates de victoria y derrota. Ambiente de bosque de día con su propio volumen. Nombres oficiales: Ola de Fuerza, Barrera de Cuchillas, Condicionamiento Militar, Caminante Muerto, Guerrero Esqueleto, Rechinador Lomóseo, Sabueso Abisal.
 
 ### ⬜ 0.3.1 · Escenario de Grim Dawn
 - Hornear de `Level Art.arc` árboles, troncos, rocas, ruinas, cercas, carretas y tumbas del Acto 1 como sprites con profundidad y sombra.

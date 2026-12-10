@@ -1,16 +1,16 @@
-// Grim Dawn Survivor — game data (v0.2)
+// Grim Dawn Survivor — game data (v0.3). Nombres oficiales en español de Text_ES.arc.
 // World units: sprite pixels (40 px = 1 m in Grim Dawn).
 window.GD = {
   RUN_TIME: 300,          // seconds until the boss appears / victory goal
   BOSS_AT: 270,
 
   ENEMIES: {
-    zombie:    { name:'Zombie',        hp:32,  spd:58,  dmg:8,  xp:1, r:20, mass:1.0, from:0 },
-    bonerat:   { name:'Rata de hueso', hp:16,  spd:128, dmg:5,  xp:1, r:15, mass:0.6, from:0 },
-    skeleton:  { name:'Esqueleto',     hp:48,  spd:88,  dmg:10, xp:2, r:18, mass:1.0, from:55 },
-    rifthound: { name:'Rifthound',     hp:80,  spd:150, dmg:13, xp:3, r:24, mass:1.4, from:120 },
+    zombie:    { name:'Caminante Muerto',        hp:32,  spd:58,  dmg:8,  xp:1, r:20, mass:1.0, from:0 },
+    bonerat:   { name:'Rechinador Lomóseo', hp:16,  spd:128, dmg:5,  xp:1, r:15, mass:0.6, from:0 },
+    skeleton:  { name:'Guerrero Esqueleto',     hp:48,  spd:88,  dmg:10, xp:2, r:18, mass:1.0, from:55 },
+    rifthound: { name:'Sabueso Abisal',     hp:80,  spd:150, dmg:13, xp:3, r:24, mass:1.4, from:120 },
   },
-  BOSS: { base:'rifthound', name:'Rifthound Alfa — Señor de la Grieta', hp:3200, spd:120, dmg:26, xp:60, r:52, scale:2.2, tint:[190,120,255] },
+  BOSS: { base:'rifthound', name:'Sabueso Abisal ~ Señor de la Grieta', hp:3200, spd:120, dmg:26, xp:60, r:52, scale:2.2, tint:[190,120,255] },
 
   // active skills (Soldier mastery flavour) — max level 6
   SKILLS: {
@@ -18,9 +18,9 @@ window.GD = {
       desc:['Golpe automático en arco al enemigo más cercano.','+25% daño','+20% área','+20% velocidad de ataque','+30% daño','Golpea también por detrás'] },
     fuego:  { name:'Golpe de Fuego', icon:'✹', color:'#b4461c', max:6,
       desc:['Tus golpes de espada pueden explotar en fuego (25%).','+10% probabilidad','+35% daño de fuego','+25% radio','+10% probabilidad','Las explosiones queman el suelo'] },
-    onda:   { name:'Onda de Fuerza', icon:'≋', color:'#6c7f8c', max:6,
+    onda:   { name:'Ola de Fuerza', icon:'≋', color:'#6c7f8c', max:6,
       desc:['Lanza una onda que atraviesa enemigos en línea.','+30% daño','-15% enfriamiento','Onda doble (adelante y atrás)','+30% daño y alcance','Abanico de 3 ondas extra'] },
-    barrera:{ name:'Barrera de Hojas', icon:'✦', color:'#8c8c9e', max:6,
+    barrera:{ name:'Barrera de Cuchillas', icon:'✦', color:'#8c8c9e', max:6,
       desc:['2 espadas espectrales giran a tu alrededor.','+1 espada','+25% daño','+1 espada y +15% radio','+25% daño y velocidad','+2 espadas'] },
     blitz:  { name:'Blitz', icon:'➤', color:'#a08a3c', max:6,
       desc:['Embiste a través de los enemigos sin recibir daño.','+30% daño','-20% enfriamiento','+40% distancia','+30% daño','Doble embestida seguida'] },
@@ -29,7 +29,7 @@ window.GD = {
   },
   // passives — max level 5
   PASSIVES: {
-    acond:  { name:'Acondicionamiento Militar', icon:'♥', color:'#8b1a12', max:5, desc:'+20% vida máxima' },
+    acond:  { name:'Condicionamiento Militar', icon:'♥', color:'#8b1a12', max:5, desc:'+20% vida máxima' },
     menhir: { name:'Voluntad de Menhir',        icon:'⛨', color:'#55606a', max:5, desc:'+7% reducción de daño' },
     veter:  { name:'Veteranía',                 icon:'✚', color:'#8a6a2a', max:5, desc:'+12% daño de todo' },
     mando:  { name:'Mando de Campo',            icon:'⌛', color:'#3d6b4f', max:5, desc:'-8% enfriamiento de habilidades' },

@@ -281,5 +281,181 @@
     42.4
    ]
   }
+ },
+ "sounds": {
+  "espada": [
+   "espada_1.ogg",
+   "espada_2.ogg",
+   "espada_3.ogg",
+   "espada_4.ogg"
+  ],
+  "golpe": [
+   "golpe_1.ogg",
+   "golpe_2.ogg",
+   "golpe_3.ogg",
+   "golpe_4.ogg"
+  ],
+  "golpe_hueso": [
+   "golpe_hueso_1.ogg",
+   "golpe_hueso_2.ogg",
+   "golpe_hueso_3.ogg",
+   "golpe_hueso_4.ogg"
+  ],
+  "fuego": [
+   "fuego_1.ogg"
+  ],
+  "onda": [
+   "onda_1.ogg",
+   "onda_2.ogg",
+   "onda_3.ogg"
+  ],
+  "barrera": [
+   "barrera_1.ogg",
+   "barrera_2.ogg",
+   "barrera_3.ogg"
+  ],
+  "blitz": [
+   "blitz_1.ogg"
+  ],
+  "grito": [
+   "grito_1.ogg"
+  ],
+  "grito_voz": [
+   "grito_voz_1.ogg"
+  ],
+  "herido": [
+   "herido_1.ogg",
+   "herido_2.ogg",
+   "herido_3.ogg",
+   "herido_4.ogg"
+  ],
+  "muerte_heroe": [
+   "muerte_heroe_1.ogg",
+   "muerte_heroe_2.ogg",
+   "muerte_heroe_3.ogg",
+   "muerte_heroe_4.ogg"
+  ],
+  "nivel": [
+   "nivel_1.ogg"
+  ],
+  "elegir": [
+   "elegir_1.ogg",
+   "elegir_2.ogg",
+   "elegir_3.ogg",
+   "elegir_4.ogg"
+  ],
+  "boton": [
+   "boton_1.ogg",
+   "boton_2.ogg",
+   "boton_3.ogg",
+   "boton_4.ogg"
+  ],
+  "pocion": [
+   "pocion_1.ogg"
+  ],
+  "oro": [
+   "oro_1.ogg"
+  ],
+  "iman": [
+   "iman_1.ogg"
+  ],
+  "jefe": [
+   "jefe_1.ogg",
+   "jefe_2.ogg",
+   "jefe_3.ogg",
+   "jefe_4.ogg"
+  ],
+  "romper": [
+   "romper_1.ogg",
+   "romper_2.ogg",
+   "romper_3.ogg",
+   "romper_4.ogg"
+  ],
+  "caida": [
+   "caida_1.ogg",
+   "caida_2.ogg",
+   "caida_3.ogg",
+   "caida_4.ogg"
+  ],
+  "muerte_zombie": [
+   "muerte_zombie_1.ogg",
+   "muerte_zombie_2.ogg",
+   "muerte_zombie_3.ogg",
+   "muerte_zombie_4.ogg"
+  ],
+  "grito_zombie": [
+   "grito_zombie_1.ogg",
+   "grito_zombie_2.ogg",
+   "grito_zombie_3.ogg",
+   "grito_zombie_4.ogg"
+  ],
+  "muerte_skeleton": [
+   "muerte_skeleton_1.ogg",
+   "muerte_skeleton_2.ogg",
+   "muerte_skeleton_3.ogg",
+   "muerte_skeleton_4.ogg"
+  ],
+  "grito_skeleton": [
+   "grito_skeleton_1.ogg",
+   "grito_skeleton_2.ogg",
+   "grito_skeleton_3.ogg",
+   "grito_skeleton_4.ogg"
+  ],
+  "muerte_bonerat": [
+   "muerte_bonerat_1.ogg",
+   "muerte_bonerat_2.ogg",
+   "muerte_bonerat_3.ogg",
+   "muerte_bonerat_4.ogg"
+  ],
+  "grito_bonerat": [
+   "grito_bonerat_1.ogg",
+   "grito_bonerat_2.ogg",
+   "grito_bonerat_3.ogg",
+   "grito_bonerat_4.ogg"
+  ],
+  "muerte_rifthound": [
+   "muerte_rifthound_1.ogg",
+   "muerte_rifthound_2.ogg",
+   "muerte_rifthound_3.ogg",
+   "muerte_rifthound_4.ogg"
+  ],
+  "grito_rifthound": [
+   "grito_rifthound_1.ogg",
+   "grito_rifthound_2.ogg",
+   "grito_rifthound_3.ogg",
+   "grito_rifthound_4.ogg"
+  ],
+  "ataque_zombie": [
+   "ataque_zombie_1.ogg",
+   "ataque_zombie_2.ogg",
+   "ataque_zombie_3.ogg",
+   "ataque_zombie_4.ogg"
+  ],
+  "ataque_skeleton": [
+   "ataque_skeleton_1.ogg",
+   "ataque_skeleton_2.ogg",
+   "ataque_skeleton_3.ogg"
+  ],
+  "ataque_bonerat": [
+   "ataque_bonerat_1.ogg",
+   "ataque_bonerat_2.ogg",
+   "ataque_bonerat_3.ogg",
+   "ataque_bonerat_4.ogg"
+  ],
+  "ataque_rifthound": [
+   "ataque_rifthound_1.ogg",
+   "ataque_rifthound_2.ogg",
+   "ataque_rifthound_3.ogg",
+   "ataque_rifthound_4.ogg"
+  ]
+ },
+ "music": {
+  "menu": "menu.ogg",
+  "combate": "combate.ogg",
+  "combate2": "combate2.ogg",
+  "jefe": "jefe.ogg",
+  "victoria": "victoria.ogg",
+  "derrota": "derrota.ogg",
+  "bosque": "bosque.ogg"
  }
 }

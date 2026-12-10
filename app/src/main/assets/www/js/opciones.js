@@ -18,13 +18,14 @@ const OPC = (() => {
     luz: true,            // luz del héroe y viñeta
     zoom: 2,
     // sonido
-    maestro: 1, musica: 0.6, efectosVol: 0.8, monstruosVol: 0.8, interfazVol: 0.7,
+    maestro: 1, musica: 0.6, ambienteVol: 0.5, efectosVol: 0.8, monstruosVol: 0.8, interfazVol: 0.7,
     fondo: false,         // seguir sonando al minimizar la app
     // controles
     vibracion: 'normal',  // apagada | suave | normal | fuerte (solo Android)
     joy: 'normal',        // tamaño del joystick: chico | normal | grande
     joyModo: 'flotante',  // flotante (aparece donde tocas) | fijo (abajo a la izquierda)
-    orientacion: 'auto',  // auto | vertical | horizontal (solo Android)
+    orientacion: 'horizontal', // horizontal (predeterminada, pantalla ancha) | vertical | auto (solo Android)
+    v: 3,                 // versión del formato de opciones
   };
   let o = Object.assign({}, BASE);
   try {
@@ -36,6 +37,8 @@ const OPC = (() => {
       if (viejo('fps') !== undefined) o.verFps = viejo('fps');
       if (viejo('nums') !== undefined) o.numeros = viejo('nums');
     }
+    // 0.3: la pantalla horizontal pasa a ser la predeterminada (antes era 'auto')
+    if ((o.v || 0) < 3) { if (o.orientacion === 'auto') o.orientacion = 'horizontal'; o.v = 3; localStorage.setItem('gds-opciones', JSON.stringify(o)); }
   } catch (e) { /* sin almacenamiento: valores por defecto */ }
   const avisos = [];
   function poner(k, v) {

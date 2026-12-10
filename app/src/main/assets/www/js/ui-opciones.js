@@ -8,6 +8,7 @@ const UIOPC = (() => {
   const pct = v => Math.round(v * 100) + ' %';
   const PAGS = {
     graficos: ['Gráficos', () => [
+      ...(NATIVO ? [sel('orientacion', 'Pantalla', [['horizontal', 'Horizontal (recomendada)'], ['vertical', 'Vertical'], ['auto', 'Girar con el teléfono']])] : []),
       sel('calidad', 'Resolución', [['alta', 'Alta (nítida)'], ['media', 'Media'], ['baja', 'Baja (más FPS)']]),
       sel('efectos', 'Efectos', [['todos', 'Todos'], ['reducidos', 'Reducidos']]),
       sel('fps', 'Límite de FPS', [['0', 'Sin límite'], ['120', '120'], ['90', '90'], ['60', '60'], ['30', '30']]),
@@ -24,17 +25,17 @@ const UIOPC = (() => {
     sonido: ['Sonido', () => [
       rng('maestro', 'Volumen general', 0, 1, 0.05, pct),
       rng('musica', 'Música', 0, 1, 0.05, pct),
+      rng('ambienteVol', 'Ambiente', 0, 1, 0.05, pct),
       rng('efectosVol', 'Habilidades', 0, 1, 0.05, pct),
       rng('monstruosVol', 'Monstruos', 0, 1, 0.05, pct),
       rng('interfazVol', 'Interfaz', 0, 1, 0.05, pct),
       chk('fondo', 'Seguir sonando al minimizar'),
-      { t: 'txt', txt: AUDIO.disponible ? '' : 'Los sonidos originales llegan con Sounds.arc (v0.4). Los volúmenes ya quedan guardados.' },
+      { t: 'txt', txt: AUDIO.disponible ? 'Música, ambiente y efectos originales de Grim Dawn.' : '' },
     ]],
     controles: ['Controles', () => [
       sel('joyModo', 'Joystick', [['flotante', 'Aparece donde tocas'], ['fijo', 'Fijo abajo a la izquierda']]),
       sel('joy', 'Tamaño del joystick', [['chico', 'Chico'], ['normal', 'Normal'], ['grande', 'Grande']]),
-      ...(NATIVO ? [sel('vibracion', 'Vibración', [['apagada', 'Apagada'], ['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']]),
-                    sel('orientacion', 'Orientación', [['auto', 'Girar con el teléfono'], ['vertical', 'Vertical'], ['horizontal', 'Horizontal']])] : []),
+      ...(NATIVO ? [sel('vibracion', 'Vibración', [['apagada', 'Apagada'], ['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']])] : []),
       { t: 'txt', txt: 'Teclado: WASD o flechas para moverte · Esc o P pausa · 1-3 elegir mejora.' },
       { t: 'btn', txt: 'Restaurar opciones', fn: () => { OPC.restaurar(); pagina(actual); } },
     ]],
