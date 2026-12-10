@@ -11,7 +11,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
   const page = await browser.newPage({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, hasTouch: true });
   const errores = [];
-  page.on('pageerror', e => errores.push('error: ' + e.message));
+  page.on('pageerror', e => errores.push('error: ' + (e.stack || e.message).slice(0, 600)));
   page.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
   // Igual que la APK: el juego se sirve desde la carpeta y nada sale a internet
   await page.route('**/*', r => {

@@ -631,7 +631,7 @@ let last = performance.now(), fps = 60;
 function loop(now) {
   requestAnimationFrame(loop);
   const lim = OPC.limiteFps(); if (lim && now - last < 1000 / lim - 2) return;
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; frameDt = dt; fps = fps * 0.95 + (1 / Math.max(dt, 1e-4)) * 0.05;
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(now, last); frameDt = dt; fps = fps * 0.95 + (1 / Math.max(dt, 1e-4)) * 0.05;
   if (state === 'play') { update(dt); }
   else if (state === 'dying') { G.P.at += dt; for (const f of G.foes) f.at += dt; }
   if (G && state !== 'menu' && state !== 'load') { draw(); hud(dt, fps); }
