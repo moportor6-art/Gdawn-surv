@@ -83,8 +83,10 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   await paso('pantalla vertical', async () => {
     await page.setViewportSize({ width: 412, height: 915 });
     await page.click('#bMenu'); await visible('#bStart'); await page.screenshot({ path: `${OUT}/9-vertical-menu.png` });
-    await page.click('#bStart'); await page.waitForFunction(() => GDdbg.G.t > 0.5);
-    await page.evaluate(() => { const G = GDdbg.G; G.orbs.push({ x: G.P.x, y: G.P.y, v: 6, kind: 'xp' }); });
+    await page.evaluate(() => { GDdbg.G.viejo = true; });   // para esperar la partida nueva, no la anterior
+    await page.click('#bStart');
+    await page.waitForFunction(() => GDdbg.G && !GDdbg.G.viejo && GDdbg.G.t > 0.3);
+    await page.evaluate(() => { const G = GDdbg.G; G.P.hp = G.P.maxhp = 1e9; G.orbs.push({ x: G.P.x, y: G.P.y, v: 30, kind: 'xp' }); });
     await esperar('#levelup'); await page.screenshot({ path: `${OUT}/9-vertical-nivel.png` });
     while (await page.isVisible('#levelup')) { await page.click('.choice >> nth=0'); await page.waitForTimeout(150); }
     await page.setViewportSize({ width: 915, height: 412 });
