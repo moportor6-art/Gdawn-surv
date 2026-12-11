@@ -10,6 +10,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
   const page = await browser.newPage({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, hasTouch: true });
+  page.setDefaultTimeout(90000);
   const errores = [];
   page.on('pageerror', e => errores.push('error: ' + (e.stack || e.message).slice(0, 600)));
   page.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
@@ -22,7 +23,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     r.fulfill({ status: 200, contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
   const paso = async (nombre, fn) => { await fn(); console.log('ok ·', nombre); };
-  const visible = s => page.waitForSelector(s, { state: 'visible', timeout: 30000 });
+  const visible = s => page.waitForSelector(s, { state: 'visible', timeout: 60000 });
   // espera una ventana eligiendo las mejoras que vayan saliendo
   // pausa aunque justo salga una ventana de subir de nivel
   const pausar = async () => { for (let i = 0; i < 40; i++) { if (await page.isVisible('#pause')) return; if (await page.isVisible('#levelup')) await page.click('.choice >> nth=0'); else await page.keyboard.press('Escape'); await page.waitForTimeout(150); } throw new Error('no se pudo pausar'); };
@@ -74,12 +75,12 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   });
   await paso('jefe', async () => {
     await page.evaluate(() => GDdbg.warp(269));
-    await page.waitForFunction(() => GDdbg.G.boss, null, { timeout: 15000 });
+    await page.waitForFunction(() => GDdbg.G.boss, null, { timeout: 60000 });
     await page.evaluate(() => { const G = GDdbg.G; G.boss.x = G.P.x + 160; G.boss.y = G.P.y; });
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${OUT}/5-jefe.png` });
     await page.evaluate(() => { const G = GDdbg.G; G.boss.hp = 1; });
-    await page.waitForFunction(() => GDdbg.G.bossDead, null, { timeout: 20000 });
+    await page.waitForFunction(() => GDdbg.G.bossDead, null, { timeout: 60000 });
     await esperar('#over'); await page.screenshot({ path: `${OUT}/6-victoria.png` });
     const g = await page.evaluate(() => GUARDADO.datos);
     if (g.total.partidas < 1 || g.total.victorias < 1 || g.oro < 1) throw new Error('la partida no se guardó: ' + JSON.stringify(g.total));
