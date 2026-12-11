@@ -24,6 +24,8 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   const paso = async (nombre, fn) => { await fn(); console.log('ok ·', nombre); };
   const visible = s => page.waitForSelector(s, { state: 'visible', timeout: 30000 });
   // espera una ventana eligiendo las mejoras que vayan saliendo
+  // pausa aunque justo salga una ventana de subir de nivel
+  const pausar = async () => { for (let i = 0; i < 40; i++) { if (await page.isVisible('#pause')) return; if (await page.isVisible('#levelup')) await page.click('.choice >> nth=0'); else await page.keyboard.press('Escape'); await page.waitForTimeout(150); } throw new Error('no se pudo pausar'); };
   const esperar = async s => { for (let i = 0; i < 200; i++) { if (await page.isVisible(s)) return; if (await page.isVisible('#levelup')) await page.click('.choice >> nth=0'); await page.waitForTimeout(150); } throw new Error('no apareció ' + s); };
 
   await page.goto(HOST + '#debug');
@@ -99,12 +101,12 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       const usadas = await page.evaluate(() => Object.keys(GDdbg.G.dmgBy).length);
       await page.screenshot({ path: `${OUT}/8b-${m}.png` });
       if (usadas < 3) throw new Error(m + ': solo hicieron daño ' + usadas + ' habilidades');
-      await page.keyboard.press('Escape'); await visible('#pause'); await page.click('#bQuit'); await visible('#over'); await page.click('#bMenu'); await visible('#bStart');
+      await pausar(); await page.click('#bQuit'); await visible('#over'); await page.click('#bMenu'); await visible('#bStart');
     }
     await page.evaluate(() => { GDdbg.G.viejo = true; }); await page.click('#bStart'); await page.waitForFunction(() => !GDdbg.G.viejo && GDdbg.G.t > 0.2);
     const z0 = await page.evaluate(() => OPC.datos.zoom); await page.click('#bCam');
     if ((await page.evaluate(() => OPC.datos.zoom)) === z0) throw new Error('el botón de cámara no cambió la distancia');
-    await page.keyboard.press('Escape'); await page.click('#bQuit'); await visible('#over');
+    await pausar(); await page.click('#bQuit'); await visible('#over');
   });
   await paso('sonido cargado', async () => {
     const man = await page.evaluate(() => fetch('assets/manifest.json').then(r => r.json()));
