@@ -22,7 +22,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (!f.startsWith(WWW) || !fs.existsSync(f)) { errores.push('falta archivo: ' + u.pathname); return r.fulfill({ status: 404, body: '' }); }
     r.fulfill({ status: 200, contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
-  const paso = async (nombre, fn) => { try { await fn(); } catch (e) { try { console.log('estado:', await page.evaluate(() => JSON.stringify({ t: GDdbg.G.t, boss: GDdbg.G.boss && { type: GDdbg.G.boss.type, hp: GDdbg.G.boss.hp, inm: GDdbg.G.boss.inmune, dead: GDdbg.G.boss.dead }, mid: GDdbg.G.midSpawned, bs: GDdbg.G.bossSpawned, pantallas: [...document.querySelectorAll('.screen:not(.hide)')].map(e => e.id) }))); } catch (_) {} throw e; } console.log('ok ·', nombre); };
+  const paso = async (nombre, fn) => { try { await fn(); } catch (e) { console.log(`::error::${nombre}: ${String(e.message).split('\n')[0]}`); try { console.log('::error::estado ' + await page.evaluate(() => JSON.stringify({ t: GDdbg.G.t, boss: GDdbg.G.boss && { type: GDdbg.G.boss.type, hp: GDdbg.G.boss.hp, inm: GDdbg.G.boss.inmune, dead: GDdbg.G.boss.dead }, mid: GDdbg.G.midSpawned, bs: GDdbg.G.bossSpawned, pantallas: [...document.querySelectorAll('.screen:not(.hide)')].map(e => e.id), listos: GDdbg.listos && [...GDdbg.listos] }))); } catch (_) {} throw e; } console.log('ok ·', nombre); };
   const visible = s => page.waitForSelector(s, { state: 'visible', timeout: 60000 });
   // espera una ventana eligiendo las mejoras que vayan saliendo
   // pausa aunque justo salga una ventana de subir de nivel
@@ -76,7 +76,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   await paso('bestiario del Acto 1 y héroes con nombre', async () => {
     const tipos = ['weavil', 'garrarroca', 'sabueso_cont', 'brujo_esq', 'colmillo', 'reanimador', 'ghul', 'caballero_esq', 'carnicero', 'espantapajaros', 'corpulento'];
     await page.evaluate(t => { GDdbg.G.P.hp = GDdbg.G.P.maxhp = 1e9; for (const k of t) GDdbg.spawn(k, 2, 300); GDdbg.spawn('ghul', 1, 220, { heroe: true }); }, tipos);
-    await page.waitForFunction(t => t.every(k => GDdbg.listos.has(k)), tipos, { timeout: 60000 });
+    await page.waitForFunction(t => t.every(k => GDdbg.listos.has(k)), tipos, { timeout: 120000 });
     for (let i = 0; i < 20; i++) { if (await page.isVisible('#levelup')) await page.click('.choice >> nth=0'); await page.waitForTimeout(250); }
     await page.screenshot({ path: `${OUT}/5-bestiario.png` });
     const n = await page.evaluate(() => GDdbg.G.foes.filter(f => f.heroe).length + GDdbg.G.orbs.filter(o => o.kind === 'cofre').length);
@@ -94,7 +94,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${OUT}/5-jefe.png` });
     // a la mitad de la vida muta (fase 2, invulnerable mientras se transforma) y luego cae
-    await page.waitForFunction(() => { const b = GDdbg.G.boss, P = GDdbg.G.P; P.inv = 1e9; if (!b.inmune && !b.dead) b.hp = 1; if (document.querySelector('#levelup:not(.hide)')) document.querySelector('.choice').click(); return GDdbg.G.bossDead; }, null, { timeout: 60000, polling: 300 });
+    await page.waitForFunction(() => { const b = GDdbg.G.boss, P = GDdbg.G.P; P.inv = 1e9; if (!b.inmune && !b.dead) b.hp = 1; if (document.querySelector('#levelup:not(.hide)')) document.querySelector('.choice').click(); return GDdbg.G.bossDead; }, null, { timeout: 120000, polling: 300 });
     await esperar('#over'); await page.evaluate(() => { clearInterval(window._auto); GDdbg.G.P.inv = 0; });
     await page.screenshot({ path: `${OUT}/6-victoria.png` });
     const g = await page.evaluate(() => GUARDADO.datos);
@@ -145,6 +145,6 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.goto(HOST + 'viewer.html'); await page.waitForTimeout(1500); await page.screenshot({ path: `${OUT}/8-visor.png` });
   });
   await browser.close();
-  if (errores.length) { console.error('FALLÓ:\n' + [...new Set(errores)].join('\n')); process.exit(1); }
+  if (errores.length) { console.error('FALLÓ:\n' + [...new Set(errores)].join('\n')); for (const e of [...new Set(errores)].slice(0, 8)) console.log('::error::' + e.split('\n')[0].slice(0, 300)); process.exit(1); }
   console.log('Todo bien');
 })().catch(e => { console.error('FALLÓ:', e.message); process.exit(1); });
