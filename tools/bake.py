@@ -86,6 +86,41 @@ CHARS.update({
         anims={'idle': C + 'enemies/thornedhorror/anm/thornedhorrora01_idle_01.anm', 'run': C + 'enemies/thornedhorror/anm/thornedhorrora01_run_01.anm',
                'attack': C + 'enemies/thornedhorror/anm/thornedhorrora01_attack_01.anm'}),
 })
+
+# ---- 0.4.3 · Bestiario del Acto 1 (nombres oficiales en Text_ES: tags_creatures.txt) ----
+E = C + 'enemies/'
+def _a(fam, **kw): return {k: E + fam + '/anm/' + v + '.anm' for k, v in kw.items()}
+CHARS.update({
+    'brujo_esq': dict(meshes=[E + 'skeleton/skeleton_basecasterwarlock_01a.msh', E + 'skeleton/equipment/skeleton_caster_000-01.msh'], scale=0.95, ppu=52,
+        anims=_a('skeleton', idle='skeleton_01a_idle', run='skeleton_01a_run', attack='skeleton_01a_special_slownecrotic', hit='skeleton_01a_takehit', death='skeleton_01a_death_b')),
+    'caballero_esq': dict(meshes=[E + 'skeleton/skeleton_baseheavy_01a.msh', E + 'skeleton/equipment/skeleton_heavy_000-01.msh'], scale=1.05, ppu=52,
+        anims=_a('skeleton', run='skeleton_01a_run', attack='skeleton_01a_attack_b', hit='skeleton_01a_takehit', death='skeleton_01a_death')),
+    'reanimador': dict(meshes=[E + 'reanimator/reanimator_01a.msh'], scale=0.85, ppu=52,
+        anims=_a('reanimator', idle='reanimator_idle', run='reanimator_run', attack='reanimator_attack_01', cast='reanimator_summon', hit='reanimator_gethit', death='reanimator_death')),
+    'carnicero': dict(meshes=[E + 'zombiemutated/zombiemutated02.msh'], scale=1.0, ppu=52,
+        anims=_a('zombiemutated', run='zombiemutated02_run', attack='zombiemutated02_attack_a01', hit='zombiemutated02_takehit', death='zombiemutated02_death')),
+    'corpulento': dict(meshes=[E + 'fleshhulk/fleshhulk01.msh'], scale=1.0, ppu=48,
+        anims=_a('fleshhulk', run='fleshhulk_unarmed_run_a01', attack='fleshhulk_unarmed_attack_a01', charge='fleshhulk_unarmed_charge_loop', hit='fleshhulk_unarmed_stunned_a01', death='fleshhulk_unarmed_death')),
+    'colmillo': dict(meshes=[E + 'boar/boara01.msh'], scale=0.8, ppu=52,
+        anims=_a('boar', run='boar_run_a01', attack='boar_attack_a01', charge='boar_charge_loop_a01', hit='boar_gethit_a01', death='boar_death_a01')),
+    'garrarroca': dict(meshes=[E + 'vulture/vulturea01.msh'], scale=0.8, ppu=52,
+        anims=_a('vulture', run='vulture_run_a01', attack='vulture_attack_a01', hit='vulture_gethit_a01', death='vulture_death_a01')),
+    'espantapajaros': dict(meshes=[E + 'scarecrow/scarecrow01a.msh'], scale=1.0, ppu=52,
+        anims=_a('scarecrow', idle='scarecrow_combatidle_a01', run='scarecrow_walk_a01', attack='scarecrow_attack_a01', cast='scarecrow_cast_a01', hit='scarecrow_gethit_a01', death='scarecrow_death_a01')),
+    'cuervo': dict(meshes=[E + 'raven/raven01.msh'], scale=1.0, ppu=52,
+        anims=_a('raven', run='raven_run_a01', attack='raven_attack_a01')),
+    'sabueso_cont': dict(meshes=[E + 'zombiehound/zombiehound01.msh'], scale=0.62, ppu=52,
+        anims=_a('zombiehound', run='run_01', attack='attack_01', cast='attack_special_breath', hit='takehit_01', death='death_01')),
+    'ghul': dict(meshes=[E + 'ghoul/ghoul01a.msh'], scale=0.72, ppu=52,
+        anims=_a('ghoul', run='ghoul_run_a01', attack='ghoul_attack_a01', hit='ghoul_gethit_a01', death='ghoul_death_a01')),
+    'weavil': dict(meshes=[E + 'insects/dermapteran01.msh'], scale=0.45, ppu=52,
+        anims=_a('insects', run='dermapteran_run_01', attack='dermapteran_attack_01', hit='dermapteran_gethit_01', death='dermapteran_death_01')),
+    'krieg': dict(meshes=[E + 'thewarden/warden_phase01.msh'], scale=1.7, ppu=40,
+        anims=_a('thewarden', idle='warden_idle_01', run='warden_run_01', attack='warden_attack_01', cast='warden_attackspecial_aetherwave01', slam='warden_attackspecial_shieldslam01', death='warden_death_01')),
+    'krieg2': dict(meshes=[E + 'thewarden/warden_phase02.msh'], scale=1.7, ppu=40,
+        anims=_a('thewarden', run='wardenphase02_run_01', attack='wardenphase02_attack_01', cast='wardenphase02_attackspecial_spikeshoot_01', slam='wardenphase02_attackspecial_footstomp_01', spawn='wardenphase02_spawn_01')),
+})
+
 FXMESH = {'mortero': 'fx/meshfx/mortartrap01a.msh', 'totem': 'fx/meshfx/totem_lightning01.msh', 'mina': 'fx/meshfx/mineflare01.msh',
           'granada': 'fx/meshfx/grenado.msh', 'lata': 'fx/meshfx/canister_bomb.msh'}
 
@@ -117,7 +152,8 @@ def combinar(ch, run, att):
 def bake_char(R, name, spec, out):
     ch = Character(spec['meshes'], [(m, b, None) for m, b in spec.get('attach', [])])
     s = spec['scale']
-    oscale = PPU * SS * s * 2.0 / RSIZE
+    ppu = spec.get('ppu', PPU)
+    oscale = ppu * SS * s * 2.0 / RSIZE
     center = (0, 1.2, 0)
     cp, sp = math.cos(math.radians(PITCH)), math.sin(math.radians(PITCH))
     oy_ndc = (cp * (0 - center[1]) - sp * (0 - center[2])) * oscale
@@ -126,7 +162,7 @@ def bake_char(R, name, spec, out):
     loaded = {an: ch.anim(p) for an, p in anims.items()}
     if spec.get('runattack') or name.startswith('hero_'):
         loaded['runattack'] = combinar(ch, loaded['run'], loaded['attack'])
-    meta = {'scale': s, 'ppu': PPU, 'anims': {}}
+    meta = {'scale': s, 'ppu': ppu, 'anims': {}}
     os.makedirs(out, exist_ok=True)
     for an, (a, nf, fps) in loaded.items():
         step = max(1, math.ceil(nf / MAXF))
@@ -150,7 +186,7 @@ def bake_char(R, name, spec, out):
                 sheet.paste(im.crop((x0, y0, x1, y1)).resize((cw, chh), Image.LANCZOS), (i * cw, d * chh))
         fn = '%s_%s.webp' % (name, an)
         sheet.save(os.path.join(out, fn), 'WEBP', quality=88, method=6)
-        meta['anims'][an] = {'file': fn, 'frames': n, 'fps': round(fps / step, 2), 'loop': an in ('idle', 'run'),
+        meta['anims'][an] = {'file': fn, 'frames': n, 'fps': round(fps / step, 2), 'loop': an in ('idle', 'run', 'charge'),
                              'cell': [cw, chh], 'anchor': [round((gx - x0) / SS, 1), round((gy - y0) / SS, 1)]}
         print(' ', name, an, nf, '->', n, sheet.size, flush=True)
     ref = meta['anims'].get('idle') or next(iter(meta['anims'].values()))
@@ -186,7 +222,9 @@ PROPS = {'barrel': 'items/chests/breakables/barrel_wood01.msh',
          'barrel_slim': 'items/chests/breakables/barrel_woodslim01.msh',
          'crate': 'items/chests/breakables/crate_basic01.msh',
          'jug': 'items/chests/breakables/jugs_ceramiclargea01.msh',
-         'bonepile': 'items/chests/breakables/chest_bonepile01a.msh'}
+         'bonepile': 'items/chests/breakables/chest_bonepile01a.msh',
+         'cofre': 'items/chests/chest01_metala.msh',
+         'cofre_jefe': 'items/chests/chestnemesis_01a.msh'}
 
 
 def bake_props(R, out, table=None):

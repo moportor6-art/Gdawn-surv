@@ -6,7 +6,7 @@ plugins {
 // El actualizador de la app compara este número con el de la última publicación.
 def buildNum = (project.findProperty('vc') ?: '1') as Integer
 // Versión visible (0.2, 0.3…): se sube a mano en cada entrega
-def version = '0.4.2'
+def version = '0.4.3'
 
 android {
     namespace 'com.moportor6.grimdawn'

@@ -56,6 +56,41 @@ SFX['ataque_zombie'] = r4(CB + 'swipe_unarmed0%d.wav')
 SFX['ataque_skeleton'] = r4(CB + 'swipe_generic0%d.wav'[:-6] + '0%d.wav') if False else ['%sswipe_generic0%d.wav' % (CB, i) for i in range(1, 4)]
 SFX['ataque_bonerat'] = r4(CB + 'bite_organic0%d.wav')
 SFX['ataque_rifthound'] = r4(CB + 'bite_organic0%d.wav')
+
+# ---- 0.4.3 · Bestiario del Acto 1: voces y golpes de cada familia (se buscan por nombre dentro de Sound.arc) ----
+BUSCAR = {
+    'grito_reanimador': ['reanimator_alert_a_01', 'reanimator_alert_b_01', 'reanimator_alert_roar_01'],
+    'muerte_reanimador': ['reanimator_death_roar_01', 'reanimator_death_roar_02', 'reanimator_death_01'],
+    'ataque_reanimador': ['reanimator_attack_01', 'reanimator_attack_02', 'reanimator_attack_03'],
+    'invocar_muertos': ['reanimator_special_a_01', 'reanimator_special_a_02'],
+    'grito_corpulento': ['fleshhulk_alert01', 'fleshhulk_alert02', 'fleshhulk_alert03'],
+    'muerte_corpulento': ['fleshhulk_death01', 'fleshhulk_death02'],
+    'pisada_corpulento': ['fleshhulkfootloud1', 'fleshhulkfootloud2', 'fleshhulkfootloud3'],
+    'grito_colmillo': ['boar_alert01', 'boar_alert02', 'boar_alert03', 'boar_alert04'],
+    'muerte_colmillo': ['boar_death01', 'boar_death02', 'boar_death03'],
+    'grito_garrarroca': ['vulture_alert_01', 'vulture_alert_02', 'vulture_alert_03'],
+    'muerte_garrarroca': ['vulture_death_01', 'vulture_death_02', 'vulture_death_03'],
+    'grito_espantapajaros': ['scarecrow_alert_01', 'scarecrow_alert_02', 'scarecrow_alert_03'],
+    'muerte_espantapajaros': ['scarecrow_death_01', 'scarecrow_death_02', 'scarecrow_death_03'],
+    'invocar_cuervos': ['scarecrow_full'],
+    'grito_cuervo': ['bird_dark_01', 'bird_dark_02', 'bird_dark_03', 'bird_dark_04'],
+    'grito_sabueso_cont': ['zombiehound_alert01', 'zombiehound_alert02', 'zombiehound_vox01'],
+    'muerte_sabueso_cont': ['zombiehound_death01', 'zombiehound_death02', 'zombiehound_death03'],
+    'grito_ghul': ['ghoul_vox_01', 'ghoul_vox_02', 'ghoul_alert_01'],
+    'muerte_ghul': ['ghoul_death_01', 'ghoul_death_02', 'ghoul_death_03'],
+    'grito_weavil': ['dermapteran_alert01', 'dermapteran_alert02', 'dermapteran_alert03'],
+    'muerte_weavil': ['dermapteran_death01', 'dermapteran_death02', 'dermapteran_death03'],
+    'ataque_garra': ['swipe_giant01', 'swipe_giant02', 'swipe_giant03'],
+    'ataque_insecto': ['swipe_insectswarm01', 'swipe_insectswarm02'],
+    'proyectil_enemigo': ['aether_projectile'],
+    'grito_krieg': ['warden_vox01', 'warden_vox02', 'warden_expecting01', 'warden_whywontdie01'],
+    'especial_krieg': ['warden_special01', 'warden_special02', 'warden_aetherialpower01'],
+    'transformar_krieg': ['warden_morph01', 'warden_morph02'],
+    'grito_krieg2': ['wardendem_vox01', 'wardendem_vox02', 'wardendem_cantkillme01'],
+    'especial_krieg2': ['wardendem_special01', 'wardendem_special02', 'wardendem_special03'],
+    'muerte_krieg2': ['wardendem_death01', 'wardendem_death02'],
+    'golpe_suelo': ['impact_fistmed01', 'impact_fistmed02', 'impact_gibsplatter01'],
+}
 MUSIC = {
     'menu': "music/devil's crossing.ogg",
     'combate': 'music/gd_ost2_infested_farmland.ogg',
@@ -82,6 +117,10 @@ if __name__ == '__main__':
     idx = {e[0].lower(): e for e in entries}
     os.makedirs(www + '/assets/sfx', exist_ok=True); os.makedirs(www + '/assets/music', exist_ok=True)
     man = json.load(open(www + '/assets/manifest.json'))
+    for key, bases in BUSCAR.items():
+        byname = {k.rsplit('/', 1)[-1][:-4]: k for k in idx}
+        SFX[key] = [byname[b] for b in bases if b in byname]
+        if len(SFX[key]) < len(bases): print('faltan voces', key)
     sounds = {}
     for key, files in SFX.items():
         outs = []

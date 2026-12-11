@@ -1,17 +1,67 @@
-// Grim Dawn Survivor — game data (v0.3). Nombres oficiales en español de Text_ES.arc.
+// Grim Dawn Survivor — game data (v0.4.3). Nombres oficiales en español de Text_ES.arc.
 // World units: sprite pixels (40 px = 1 m in Grim Dawn).
 window.GD = {
-  RUN_TIME: 300,          // seconds until the boss appears / victory goal
-  BOSS_AT: 270,
-
+  RUN_TIME: 600,          // 10 min: a los 5 sale Kalis Ka, a los 9:30 el Alcaide Krieg (al vencerlo, victoria)
+  BOSS_AT: 570,
+  MID_AT: 300,
+  // ---- BESTIARIO DEL ACTO 1 (0.4.3). Nombres oficiales de Text_ES.arc (tags_creatures.txt) ----
+  // ai: cuerpo (por defecto), enjambre (llega en grupo), vuelo (cruza obstáculos), distancia (dispara y se aleja),
+  //     carga (embiste en línea recta), salto (se lanza encima), invocador (levanta a otros), aliento (charco de veneno)
+  // from/to: segundos de partida en que aparece (y deja de aparecer); w: peso al elegir; snd: familia de sonidos
   ENEMIES: {
     zombie:    { name:'Caminante Muerto',        hp:32,  spd:58,  dmg:8,  xp:1, r:20, mass:1.0, from:0 },
-    bonerat:   { name:'Rechinador Lomóseo', hp:16,  spd:128, dmg:5,  xp:1, r:15, mass:0.6, from:0 },
-    skeleton:  { name:'Guerrero Esqueleto',     hp:48,  spd:88,  dmg:10, xp:2, r:18, mass:1.0, from:55 },
-    rifthound: { name:'Sabueso Abisal',     hp:80,  spd:150, dmg:13, xp:3, r:24, mass:1.4, from:120 },
+    bonerat:   { name:'Rechinador Lomóseo',      hp:16,  spd:128, dmg:5,  xp:1, r:15, mass:0.6, from:0, to:360 , alto:55 },
+    weavil:    { name:'Weavil Dermáptero',       hp:11,  spd:140, dmg:4,  xp:1, r:14, mass:0.5, from:20, to:330, ai:'enjambre', pack:[5, 8], w:0.6, snd:'weavil', atkSnd:'ataque_insecto' , alto:55 },
+    skeleton:  { name:'Guerrero Esqueleto',      hp:48,  spd:88,  dmg:10, xp:2, r:18, mass:1.0, from:50 },
+    garrarroca:{ name:'Garrarroca Arkoviano',    hp:30,  spd:175, dmg:7,  xp:2, r:20, mass:0.7, from:75, to:480, ai:'vuelo', w:0.8, atkSnd:'ataque_rifthound' , alto:105 },
+    sabueso_cont:{ name:'Sabueso Contaminado',   hp:46,  spd:165, dmg:9,  xp:2, r:20, mass:0.9, from:100, ai:'aliento', pack:[3, 4], w:0.5, atkSnd:'ataque_rifthound' , alto:80 },
+    brujo_esq: { name:'Brujo Esqueleto',         hp:42,  spd:80,  dmg:12, xp:3, r:18, mass:1.0, from:130, ai:'distancia', keep:380, cd:2.8, w:0.5, snd:'skeleton', atkSnd:'proyectil_enemigo' , alto:100 },
+    colmillo:  { name:'Colmillo de Piedra',      hp:95,  spd:95,  dmg:16, xp:4, r:26, mass:2.0, from:160, ai:'carga', cd:4.5, cspd:540, w:0.6, atkSnd:'ataque_garra' , alto:90 },
+    rifthound: { name:'Sabueso Abisal',          hp:80,  spd:150, dmg:13, xp:3, r:24, mass:1.4, from:190 , alto:85 },
+    reanimador:{ name:'Reanimador',              hp:170, spd:70,  dmg:14, xp:8, r:26, mass:2.5, from:220, ai:'invocador', keep:340, cd:7, minion:'zombie', n:3, w:0.3, atkSnd:'ataque_reanimador' , alto:165 },
+    ghul:      { name:'Ghul',                    hp:72,  spd:140, dmg:12, xp:3, r:20, mass:1.0, from:250, ai:'salto', cd:3.5, w:0.8, atkSnd:'ataque_garra' , alto:85 },
+    caballero_esq:{ name:'Caballero Esqueleto',  hp:160, spd:78,  dmg:18, xp:5, r:22, mass:2.0, from:320, armor:0.35, w:0.7, snd:'skeleton' , alto:110 },
+    carnicero: { name:'Carnicero Mutante',       hp:150, spd:92,  dmg:22, xp:5, r:24, mass:2.2, from:340, empuje:1, w:0.6, snd:'zombie', atkSnd:'ataque_garra' , alto:115 },
+    espantapajaros:{ name:'Espantapájaros Maldito', hp:130, spd:75, dmg:14, xp:7, r:22, mass:1.8, from:380, ai:'invocador', keep:300, cd:8, minion:'cuervo', n:4, w:0.35, sfxInv:'invocar_cuervos' , alto:135 },
+    corpulento:{ name:'Corpulento Carnal',       hp:440, spd:68,  dmg:30, xp:15, r:34, mass:6.0, from:420, ai:'carga', cd:6, cspd:460, w:0.3, pisa:1, atkSnd:'ataque_garra' , alto:150 },
+    // solo aparece invocado por el Espantapájaros
+    cuervo:    { name:'Cuervo',                  hp:12,  spd:215, dmg:5,  xp:0.5, r:12, mass:0.4, from:9e9, ai:'vuelo', atkSnd:'ataque_bonerat' },
   },
-  BOSS: { base:'rifthound', name:'Sabueso Abisal ~ Señor de la Grieta', hp:3200, spd:120, dmg:26, xp:60, r:52, scale:2.2, tint:[190,120,255] },
-
+  // Jefe intermedio (5:00) y jefe final (9:30)
+  MID: { base:'rifthound', name:'Kalis Ka, el Cazador de Huesos', hp:3200, spd:125, dmg:26, xp:60, r:52, scale:2.2, tint:[190,120,255] },
+  BOSS: { base:'krieg', fase2:'krieg2', name:'Alcaide Krieg', hp:9000, spd:95, dmg:34, xp:200, r:48, scale:1.0 },
+  // Héroes (enemigos con nombre). El afijo tras "~" es oficial; los que no lo tienen reciben uno al azar
+  HEROES: {
+    zombie: ['Abner, el Abandonado', 'Gastris, el Asqueroso', 'Gilisten, el Renacido', 'Arrancatripas ~ Imparable', 'Teselon ~ Electrificado', 'Festín de Plagas ~ Arremetedor'],
+    bonerat: ['Maledictus', 'Mordisco Infecto ~ Enfermizo', 'Verrugarrabia ~ Veloz', 'Zarpaescarcha ~ Congelante'],
+    skeleton: ['Tenebris, el Bebedor de Sangre', 'Harros Dred, el Maldito', 'Fantasma del Infierno ~ Flamígero', 'Corazón Álgido ~ Congelante'],
+    garrarroca: ['Volaxna, el Brotasangre', 'Alaplaga ~ Enfermizo', 'Pico Torturador ~ Imparable', 'Garraíra ~ Corrupto'],
+    sabueso_cont: ['Gornax, la Pesadilla', 'Sharn, el Maldito', 'Aullasangre ~ Regenerador'],
+    brujo_esq: ['Balrazar, Eterno Siervo de Dreeg', 'Allos Sadarin ~ Reflectante'],
+    colmillo: ['Colmillotemible, Ruina del Cazador', 'Rostrorabioso ~ Veloz', 'Melenardiente ~ Flamígero', 'Melenaputrefacta ~ Enfermizo'],
+    rifthound: ['Charrus', 'Wolvin, el Infierno', 'Rabia del Vacío', 'Jarlax, la Rabia del pantano ~ Arremetedor', 'Garn, el Cazador de la Manada ~ Defensor'],
+    reanimador: ['Aethoran, Portador de la Plaga ~ Enfermizo', 'Gollorg, el No disminuido ~ Imparable', 'Azgalogg, el Corruptor ~ Defensor'],
+    ghul: ['Necrolask', 'Ojo Podrido', 'Lamecadáveres', 'Corpran ~ Corrupto'],
+    caballero_esq: ['Tenebris, el Bebedor de Sangre', 'Harros Dred, el Maldito'],
+    carnicero: ['Farros, el Pútrido', 'Balros, el Deforme', 'Hagra, el Atormentado'],
+    espantapajaros: ['Nemedian, el Segador', 'Effigus, el Infestado', 'Asper ~ Veloz', 'Crowfiend ~ Matón'],
+    corpulento: ['Rompehuesos', 'Malnotris ~ Imparable', 'Festerlis ~ Matón'],
+    weavil: ['Harpallax, el Devorador de Soles', 'Wasparex ~ Veloz', 'Olmarix ~ Electrificado'],
+  },
+  AFIJOS: {
+    'Veloz':        { spd:1.45, tint:[150,220,255] },
+    'Arremetedor':  { spd:1.3, dmg:1.2, tint:[255,200,120] },
+    'Flamígero':    { fuego:1, tint:[255,140,60] },
+    'Congelante':   { hielo:1, tint:[150,200,255] },
+    'Enfermizo':    { veneno:1, tint:[150,230,110] },
+    'Electrificado':{ rayo:1, tint:[200,200,255] },
+    'Regenerador':  { regen:0.025, tint:[255,120,140] },
+    'Imparable':    { imparable:1, tint:[230,170,60] },
+    'Defensor':     { armor:0.3, tint:[200,200,200] },
+    'Reflectante':  { armor:0.2, tint:[230,230,255] },
+    'Matón':        { dmg:1.4, tint:[220,90,60] },
+    'Corrupto':     { dmg:1.3, tint:[200,120,255] },
+  },
   // ---- MAESTRÍAS (0.4.0): cada una con su héroe, su ataque básico y 5 habilidades. Nombres oficiales (Text_ES.arc) ----
   MAESTRIAS: {
     soldado:   { name:'Soldado', hero:'hero_soldier', color:'#9a7a4a', base:'espada', skills:['onda','grito','blitz','hoja_arco','oleron'],

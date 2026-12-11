@@ -22,7 +22,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (!f.startsWith(WWW) || !fs.existsSync(f)) { errores.push('falta archivo: ' + u.pathname); return r.fulfill({ status: 404, body: '' }); }
     r.fulfill({ status: 200, contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
-  const paso = async (nombre, fn) => { await fn(); console.log('ok ·', nombre); };
+  const paso = async (nombre, fn) => { try { await fn(); } catch (e) { try { console.log('estado:', await page.evaluate(() => JSON.stringify({ t: GDdbg.G.t, boss: GDdbg.G.boss && { type: GDdbg.G.boss.type, hp: GDdbg.G.boss.hp, inm: GDdbg.G.boss.inmune, dead: GDdbg.G.boss.dead }, mid: GDdbg.G.midSpawned, bs: GDdbg.G.bossSpawned, pantallas: [...document.querySelectorAll('.screen:not(.hide)')].map(e => e.id) }))); } catch (_) {} throw e; } console.log('ok ·', nombre); };
   const visible = s => page.waitForSelector(s, { state: 'visible', timeout: 60000 });
   // espera una ventana eligiendo las mejoras que vayan saliendo
   // pausa aunque justo salga una ventana de subir de nivel
@@ -73,15 +73,30 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.click('#bPauseOpc'); await visible('#opPag'); await page.click('#bOpcVolver'); await visible('#pause');
     await page.click('#bResume');
   });
-  await paso('jefe', async () => {
-    await page.evaluate(() => GDdbg.warp(269));
+  await paso('bestiario del Acto 1 y héroes con nombre', async () => {
+    const tipos = ['weavil', 'garrarroca', 'sabueso_cont', 'brujo_esq', 'colmillo', 'reanimador', 'ghul', 'caballero_esq', 'carnicero', 'espantapajaros', 'corpulento'];
+    await page.evaluate(t => { GDdbg.G.P.hp = GDdbg.G.P.maxhp = 1e9; for (const k of t) GDdbg.spawn(k, 2, 300); GDdbg.spawn('ghul', 1, 220, { heroe: true }); }, tipos);
+    await page.waitForFunction(t => t.every(k => GDdbg.listos.has(k)), tipos, { timeout: 60000 });
+    for (let i = 0; i < 20; i++) { if (await page.isVisible('#levelup')) await page.click('.choice >> nth=0'); await page.waitForTimeout(250); }
+    await page.screenshot({ path: `${OUT}/5-bestiario.png` });
+    const n = await page.evaluate(() => GDdbg.G.foes.filter(f => f.heroe).length + GDdbg.G.orbs.filter(o => o.kind === 'cofre').length);
+    if (n < 1) throw new Error('no apareció el héroe con nombre');
+  });
+  await paso('jefes: Kalis Ka y Alcaide Krieg', async () => {
+    await page.evaluate(() => { window._auto = setInterval(() => { const c = document.querySelector('#levelup:not(.hide) .choice'); if (c) c.click(); const P = GDdbg.G.P; P.inv = 1e9; }, 300); GDdbg.G.foes = []; GDdbg.warp(GD.MID_AT - 1); });
     await page.waitForFunction(() => GDdbg.G.boss, null, { timeout: 60000 });
-    await page.evaluate(() => { const G = GDdbg.G; G.boss.x = G.P.x + 160; G.boss.y = G.P.y; });
+    await page.evaluate(() => { const G = GDdbg.G; G.boss.hp = 1; });
+    await page.waitForFunction(() => !GDdbg.G.boss || GDdbg.G.boss.dead, null, { timeout: 60000 });
+    if (await page.evaluate(() => GDdbg.G.bossDead)) throw new Error('el jefe intermedio no debe ganar la partida');
+    await page.evaluate(() => GDdbg.warp(GD.BOSS_AT - 1));
+    await page.waitForFunction(() => GDdbg.G.boss && GDdbg.G.boss.final, null, { timeout: 60000 });
+    await page.evaluate(() => { const G = GDdbg.G; G.boss.x = G.P.x + 180; G.boss.y = G.P.y; });
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${OUT}/5-jefe.png` });
-    await page.evaluate(() => { const G = GDdbg.G; G.boss.hp = 1; });
-    await page.waitForFunction(() => GDdbg.G.bossDead, null, { timeout: 60000 });
-    await esperar('#over'); await page.screenshot({ path: `${OUT}/6-victoria.png` });
+    // a la mitad de la vida muta (fase 2, invulnerable mientras se transforma) y luego cae
+    await page.waitForFunction(() => { const b = GDdbg.G.boss, P = GDdbg.G.P; P.inv = 1e9; if (!b.inmune && !b.dead) b.hp = 1; if (document.querySelector('#levelup:not(.hide)')) document.querySelector('.choice').click(); return GDdbg.G.bossDead; }, null, { timeout: 60000, polling: 300 });
+    await esperar('#over'); await page.evaluate(() => { clearInterval(window._auto); GDdbg.G.P.inv = 0; });
+    await page.screenshot({ path: `${OUT}/6-victoria.png` });
     const g = await page.evaluate(() => GUARDADO.datos);
     if (g.total.partidas < 1 || g.total.victorias < 1 || g.oro < 1) throw new Error('la partida no se guardó: ' + JSON.stringify(g.total));
   });

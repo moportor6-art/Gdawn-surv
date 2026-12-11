@@ -4,7 +4,7 @@
 
 ✅ hecho y subido · 🟡 hecho, falta probar en tu celular · ⬜ pendiente · 🗂 necesita archivos del juego
 
-### YA HECHO (0.1 → 0.4.2)
+### YA HECHO (0.1 → 0.4.3)
 - ✅ **0.1 · Prueba de recursos:** extractor `.arc`, texturas `.tex`, modelos `.msh`, animaciones `.anm` con skinning; sprites de 8 direcciones del héroe Soldier (espada y escudo), zombie, esqueleto, rata de hueso y rifthound; visor web
 - 🟡 **0.2 · Prueba jugable:** joystick, auto-ataque, 6 habilidades del Soldado, 8 pasivas, oleadas, hordas, élites, jefe Rifthound Alfa, orbes de XP, pociones, imán, oro, rompibles, subir de nivel, resultados, modo sin fin
 - 🟡 **0.2.1 · APK y actualizador:** APK de Android con el actualizador de Ragnarok Survivor (Releases de GitHub), prueba automática antes de publicar, opciones de Gráficos, Sonido, Controles y Actualizador, botón atrás
@@ -13,6 +13,7 @@
 - 🟡 **0.3.0 · Sonido real:** música, ambiente y efectos originales de `Sound.arc`; nombres oficiales en español de `Text_ES.arc`
 - 🟡 **0.3.1 · Escenario de Grim Dawn** (sale junto con la 0.3.2): 31 objetos reales de Level Art, mundo por trozos con cementerios, ruinas, granjas y pozos, colisión y niebla
 - 🟡 **0.3.2 · Guardado, Santuario y Registro:** oro que se queda, 9 mejoras permanentes, récords, estadísticas y respaldo
+- 🟡 **0.4.3 · Bestiario del Acto 1:** 12 enemigos nuevos de `Creatures.arc` con nombre oficial, voz y conducta propia (enjambres, voladores, a distancia, invocadores, embestidas, saltos, aliento venenoso, armadura); héroes con nombre y afijo oficial que sueltan cofre; jefe intermedio Kalis Ka (5:00) y jefe final Alcaide Krieg en dos fases (9:30); partida de 10 min; carga de sprites por etapas
 - 🟡 **0.4.2 · Atacar corriendo y más nitidez:** animación horneada de correr y atacar a la vez (piernas del ciclo de correr, torso y arma del ataque) para los 6 héroes; sprites horneados a 1.5× de resolución con recorte por animación; resolución Ultra (nativa del teléfono) por defecto; suelos a resolución completa; tintes de élites/jefe/congelado por cuadro (menos memoria)
 - 🟡 **0.4.1 · Arreglo de animación:** al atacar mientras caminas, el héroe ya no se queda congelado en la pose de ataque; corriendo se ve el ciclo de correr y quieto la animación de ataque
 - 🟡 **0.4.0 · Las 6 maestrías + botón de cámara:** Soldado, Demoledor, Ocultista, Hoja de la Noche, Arcanista y Chamán, cada una con su héroe, su ataque y 5 habilidades con efectos de `FX.arc`; botón Cámara (Cerca, Normal, Lejos, Muy lejos), rueda del ratón y pellizco
@@ -21,7 +22,6 @@
 - ⬜ **0.2.3 · Ajustes de la prueba jugable** · lo que salga de tus partidas: dificultad, ritmo de nivel, joystick, tamaño del héroe
 
 ### 🟠 NÚCLEO DEL JUEGO (lo que lo hace Grim Dawn)
-- ⬜ **0.4.1 · Bestiario del Acto 1** · 10+ familias de enemigos con su comportamiento (a distancia, invocadores, cargas, explosivos) y héroes con nombre
 - ⬜ **0.5.0 · Botín, inventario y atributos** 🗂 `UI.arc` + `Text_ES.arc` · rarezas de Grim Dawn, stats de `database.arz`, 13 huecos de equipo, Físico / Astucia / Espíritu, nombres oficiales en español
 - ⬜ **0.5.1 · Equipo visible** · armadura, casco, hombreras y armas cambian el sprite del héroe
 - ⬜ **0.6.0 · Doble maestría** · 36 clases combinadas con su nombre original
@@ -156,10 +156,14 @@ El juego pasa a pensarse para el teléfono **acostado** (pantalla ancha como un 
 - Los sistemas de partículas `.pfx` no se interpretan todavía: los efectos se arman con las texturas originales de esos mismos sistemas.
 - **Cámara:** botón en pantalla con 4 distancias (Cerca, Normal, Lejos, Muy lejos), rueda del ratón y pellizco con dos dedos; se guarda en Opciones.
 
-### ⬜ 0.4.1 · Bestiario del Acto 1
-- 10+ familias nuevas con comportamiento: a distancia (esqueletos arqueros, rifles), invocadores (reanimadores), cargas (trolls, jabalíes), explosivos (zombis hinchados), enjambres (insectos), voladores (arpías).
-- Héroes con nombre y jefes del Acto 1 con ataques especiales y barra propia.
-- ✔ cada enemigo con sus 5 animaciones y su conducta visible.
+### 🟡 0.4.3 · Bestiario del Acto 1
+- **12 enemigos nuevos** horneados de `Creatures.arc`, con nombre oficial de `Text_ES.arc` y voces de `Sound.arc`: Weavil Dermáptero (enjambre), Garrarroca Arkoviano (vuela sobre los obstáculos), Sabueso Contaminado (manada, deja charcos de veneno), Brujo Esqueleto (dispara y mantiene distancia), Colmillo de Piedra (embestida con aviso en el suelo), Reanimador (levanta Caminantes Muertos), Ghul (se lanza encima), Caballero Esqueleto (armadura), Carnicero Mutante (te empuja), Espantapájaros Maldito (invoca Cuervos), Corpulento Carnal (tanque que embiste).
+- **Héroes con nombre:** cada 70-100 s sale uno con su nombre oficial (Tenebris, Gornax, Rompehuesos…) y un afijo (Veloz, Flamígero, Congelante, Enfermizo, Electrificado, Regenerador, Imparable, Defensor…). Al morir sueltan un cofre: oro, vida y un nivel.
+- **Jefes:** Kalis Ka, el Cazador de Huesos a los 5:00 (intermedio, suelta cofre) y el **Alcaide Krieg** a los 9:30: onda de éter, golpe de escudo; a media vida muta (fase 2) con ráfagas de púas, pisotón y charcos de éter. Vencerlo da la victoria.
+- Partida de 10 minutos, hordas nuevas y peso de aparición por enemigo.
+- Los sprites de enemigos se cargan 25 s antes de que salgan y se sueltan cuando dejan de salir (menos memoria).
+- ✔ prueba automática: aparecen todos, el héroe con nombre, los dos jefes y la victoria al vencer a Krieg.
+- Queda para después: esqueletos arqueros y con rifle (necesitan armas de criatura), zombis que explotan, trolls (Acto 2), arpías.
 
 ### ⬜ 0.5.0 · Botín, inventario y atributos 🗂
 - Rarezas y colores originales (común, mágico, raro, épico, legendario), afijos y stats reales de `database.arz`.

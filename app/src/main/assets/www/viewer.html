@@ -66,8 +66,9 @@ const DPR = Math.min(window.devicePixelRatio || 1, 2);
 function resize(){ cv.width = cv.clientWidth * DPR; cv.height = cv.clientHeight * DPR; }
 addEventListener('resize', resize); resize();
 
-const NAMES = { hero_soldier:'Soldado', hero_demoledor:'Demoledor', hero_ocultista:'Ocultista', hero_nocturna:'Hoja de la Noche', hero_arcanista:'Arcanista', hero_chaman:'Chamán', zombie:'Caminante Muerto', skeleton:'Guerrero Esqueleto', bonerat:'Rechinador Lomóseo', rifthound:'Sabueso Abisal', pet_sabueso:'Sabueso Infernal', pet_cuervo:'Familiar', pet_brezo:'Espinas de Brezo' };
-const ANIMS = { idle:'Idle', run:'Correr', attack:'Atacar', runattack:'Correr y atacar', hit:'Golpeado', death:'Muerte' };
+const NAMES = { hero_soldier:'Soldado', hero_demoledor:'Demoledor', hero_ocultista:'Ocultista', hero_nocturna:'Hoja de la Noche', hero_arcanista:'Arcanista', hero_chaman:'Chamán', zombie:'Caminante Muerto', skeleton:'Guerrero Esqueleto', bonerat:'Rechinador Lomóseo', rifthound:'Sabueso Abisal', pet_sabueso:'Sabueso Infernal', pet_cuervo:'Familiar', pet_brezo:'Espinas de Brezo',
+  weavil:'Weavil Dermáptero', garrarroca:'Garrarroca Arkoviano', sabueso_cont:'Sabueso Contaminado', brujo_esq:'Brujo Esqueleto', colmillo:'Colmillo de Piedra', reanimador:'Reanimador', ghul:'Ghul', caballero_esq:'Caballero Esqueleto', carnicero:'Carnicero Mutante', espantapajaros:'Espantapájaros Maldito', corpulento:'Corpulento Carnal', cuervo:'Cuervo', krieg:'Alcaide Krieg', krieg2:'Alcaide Krieg (mutado)' };
+const ANIMS = { idle:'Idle', run:'Correr', attack:'Atacar', runattack:'Correr y atacar', hit:'Golpeado', death:'Muerte', cast:'Conjurar', charge:'Embestir', slam:'Golpe de área', spawn:'Transformación' };
 
 // ---- load images ----
 const imgs = {};
@@ -103,7 +104,7 @@ function drawFloor(f, ox, oy, z){
 // draw one sprite frame with its ground anchor at (x,y)
 function drawSprite(c, a, dir, frame, x, y, z, alpha){
   const m = man.chars[c], img = imgs[c + ':' + a]; if (!img) return;
-  const ad = m.anims[a], [cw, ch] = ad.cell || m.cell, [ax, ay] = ad.anchor || m.anchor, k = (man.gamePpu || 40) / (man.ppu || 40);
+  const ad = m.anims[a], [cw, ch] = ad.cell || m.cell, [ax, ay] = ad.anchor || m.anchor, k = (man.gamePpu || 40) / (m.ppu || man.ppu || 40);
   ctx.globalAlpha = alpha == null ? 1 : alpha;
   ctx.drawImage(img, frame*cw, dir*ch, cw, ch, x - ax*z*k, y - ay*z*k, cw*z*k, ch*z*k);
   ctx.globalAlpha = 1;
