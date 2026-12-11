@@ -27,6 +27,13 @@ for (const [p, d] of Object.entries(man.props || {})) jobs.push(load('prop:' + p
 for (const [p, d] of Object.entries(man.scenery || {})) jobs.push(load('scen:' + p, BASE + 'scenery/' + d.file));
 for (const [p, f] of Object.entries(man.fx || {})) jobs.push(load('fx:' + p, BASE + 'fx/' + f));
 await Promise.all(jobs);
+// 0.4.2: los sprites se hornean a más resolución (ppu) que las unidades del juego (gamePpu): se dibujan reducidos = más nítidos
+const SK = (man.gamePpu || 40) / (man.ppu || 40);
+for (const m of Object.values(man.chars)) {
+  for (const ad of Object.values(m.anims)) { const c = ad.cell || m.cell, a = ad.anchor || m.anchor; ad.src = c; ad.cell = [c[0] * SK, c[1] * SK]; ad.anchor = [a[0] * SK, a[1] * SK]; }
+  m.cell = [m.cell[0] * SK, m.cell[1] * SK]; m.anchor = [m.anchor[0] * SK, m.anchor[1] * SK];
+}
+for (const d of [...Object.values(man.props || {}), ...Object.values(man.scenery || {})]) { d.cell = [d.cell[0] * SK, d.cell[1] * SK]; d.anchor = [d.anchor[0] * SK, d.anchor[1] * SK]; }
 ESCENARIO.iniciar(man, IM, SQ);
 
 // tinted copies of a sprite sheet (elites, boss)
@@ -49,11 +56,30 @@ function flashSheet(key) {
   return (flashCache[key] = c);
 }
 
+// tinte por cuadro (élites, jefe, congelado, golpe): copias pequeñas en caché en vez de hojas enteras
+const frameCache = new Map();
+function frameTint(key, ad, fr, dir, rgb, blanco) {
+  const k = key + '|' + fr + '|' + dir + '|' + rgb; let c = frameCache.get(k); if (c) return c;
+  if (frameCache.size > 900) frameCache.clear();
+  const [sw, sh] = ad.src; c = document.createElement('canvas'); c.width = sw; c.height = sh; const g = c.getContext('2d');
+  g.drawImage(IM[key], fr * sw, dir * sh, sw, sh, 0, 0, sw, sh);
+  if (blanco) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = rgb; g.fillRect(0, 0, sw, sh); }
+  else { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, sw, sh); g.globalCompositeOperation = 'destination-in'; g.drawImage(IM[key], fr * sw, dir * sh, sw, sh, 0, 0, sw, sh); }
+  frameCache.set(k, c); return c;
+}
+// dibuja un cuadro de una animación con su ancla en (x, y); tint: [r,g,b] o '#fff' (destello)
+function drawFrame(key, ad, fr, dir, x, y, sc, tint, blanco) {
+  const img = IM[key]; if (!img) return;
+  const [sw, sh] = ad.src, [cw, ch] = ad.cell, [ax, ay] = ad.anchor;
+  if (tint) ctx.drawImage(frameTint(key, ad, fr, dir, tint, blanco), x - ax * sc, y - ay * sc, cw * sc, ch * sc);
+  else ctx.drawImage(img, fr * sw, dir * sh, sw, sh, x - ax * sc, y - ay * sc, cw * sc, ch * sc);
+}
+
 // floor pattern, squashed to the camera angle and darkened
-let floorPat = null;
+let floorPat = null, floorK = 1;
 function makeFloor(name) {
   const img = IM['floor:' + name]; const c = document.createElement('canvas');
-  c.width = 512; c.height = Math.round(512 * SQ); const g = c.getContext('2d');
+  c.width = img.width; c.height = Math.round(img.width * SQ); const g = c.getContext('2d'); floorK = 512 / img.width;
   g.drawImage(img, 0, 0, c.width, c.height); g.fillStyle = 'rgba(12,9,6,.30)'; g.fillRect(0, 0, c.width, c.height);
   floorPat = ctx.createPattern(c, 'repeat');
 }
@@ -264,9 +290,9 @@ function lanzar(k, v, ox, oy) {
   return false;
 }
 function animAtaque(tx, ty, dur) {
-  if (G.moving) return;   // corriendo se ve el ciclo de correr; la animación de ataque solo quieto
-  const P = G.P, ad = man.chars[G.hero].anims.attack;
-  P.dir = dirOf(tx - P.x, ty - P.y); P.anim = 'attack'; P.at = 0; P.arate = ad.frames / ad.fps / Math.min(dur, 0.8);
+  // quieto: ataque completo; corriendo: piernas corriendo y torso atacando (animación combinada horneada)
+  const P = G.P, an = G.moving && man.chars[G.hero].anims.runattack ? 'runattack' : 'attack', ad = man.chars[G.hero].anims[an];
+  P.dir = dirOf(tx - P.x, ty - P.y); P.anim = an; P.at = 0; P.arate = ad.frames / ad.fps / Math.min(dur, 0.8);
 }
 // -- golpe en arco (espada, dos hojas, hacha)
 function arco(k, v) {
@@ -559,10 +585,13 @@ function update(dt) {
     mx /= Math.max(l, 1); my /= Math.max(l, 1); l = Math.min(l, 1);
     // screen-space input -> world: screen y is squashed, so a screen move of dy is dy/SQ in world
     P.x += mx * s.spd * dt; P.y += my * s.spd * dt / SQ * SQ;
-    P.dir = dirOf(mx, my); if (P.anim !== 'run') { P.anim = 'run'; P.at = 0; P.arate = 1; }
+    const ra = man.chars[G.hero].anims.runattack;
+    if (P.anim === 'attack') { P.anim = ra ? 'runattack' : 'run'; if (!ra) { P.at = 0; P.arate = 1; } }
+    if (P.anim !== 'runattack') { P.dir = dirOf(mx, my); if (P.anim !== 'run') { P.anim = 'run'; P.at = 0; P.arate = 1; } }
   } else if (P.anim === 'run') { P.anim = 'idle'; P.at = 0; P.arate = 1; }
   G.moving = !P.dash && l > 0.12;
-  if (P.anim === 'attack' && P.at * P.arate * man.chars[G.hero].anims.attack.fps >= man.chars[G.hero].anims.attack.frames) { P.anim = l > 0.12 ? 'run' : 'idle'; P.at = 0; P.arate = 1; }
+  if ((P.anim === 'attack' || P.anim === 'runattack') && P.at * P.arate * man.chars[G.hero].anims[P.anim].fps >= man.chars[G.hero].anims[P.anim].frames) { P.anim = l > 0.12 ? 'run' : 'idle'; P.at = 0; P.arate = 1; }
+  if (P.anim === 'runattack' && l <= 0.12) P.anim = 'attack';
   P.at += dt; P.inv -= dt; P.hurt -= dt;
   ESCENARIO.chocar(P, P.r * 0.8);
   P.hp = Math.min(P.maxhp, P.hp + s.regen * dt);
@@ -705,7 +734,7 @@ function draw() {
   const sx = x => ox + x * Z, sy = y => oy + y * SQ * Z;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   // floor (pattern is pre-squashed; one tile = 512 * TS world units)
-  const TS = 0.9, fk = Z * TS;
+  const TS = 0.9, fk = Z * TS * floorK;
   ctx.save(); ctx.translate(ox, oy); ctx.scale(fk, fk); ctx.fillStyle = floorPat;
   ctx.fillRect(-ox / fk, -oy / fk, W / fk, H / fk); ctx.restore();
 
@@ -772,7 +801,7 @@ function draw() {
     if (it.h) { drawHero(sx(P.x), sy(P.y), zs); continue; }
     if (it.pet) { const p = it.pet, m = man.chars[p.char], ad = m.anims[p.anim] || m.anims.idle, img = IM[p.char + ':' + (m.anims[p.anim] ? p.anim : 'idle')]; if (!img) continue;
       const x = sx(p.x), y = sy(p.y), sc = zs, fr = frameOf(ad, p.at); shadow(x, y, 16 * zs);
-      ctx.drawImage(img, fr * m.cell[0], p.dir * m.cell[1], m.cell[0], m.cell[1], x - m.anchor[0] * sc, y - m.anchor[1] * sc, m.cell[0] * sc, m.cell[1] * sc); continue; }
+      drawFrame(p.char + ':' + (m.anims[p.anim] ? p.anim : 'idle'), ad, fr, p.dir, x, y, sc); continue; }
     if (it.tor) { const t = it.tor, d = man.props[t.prop], img = IM['prop:' + t.prop]; if (!img) continue; const x = sx(t.x), y = sy(t.y), sc = zs * 1.3;
       shadow(x, y, 20 * zs); ctx.globalAlpha = Math.min(1, (t.dur - t.t) * 2); ctx.drawImage(img, x - d.anchor[0] * sc, y - d.anchor[1] * sc, d.cell[0] * sc, d.cell[1] * sc); ctx.globalAlpha = 1;
       if (O.efectos !== 'reducidos') { ctx.globalCompositeOperation = 'lighter'; drawGround(t.prop === 'totem' ? 'chispa_rayo' : 'chispa_n', x, y, 70 * zs, G.t * 2, 0.35); ctx.globalCompositeOperation = 'source-over'; } continue; }
@@ -782,13 +811,13 @@ function draw() {
       if (O.sombras && o.r > 0) shadow(x, y, Math.max(o.r * 1.3, d.cell[0] * 0.18) * zs);
       drawScen(o, x, y, zs, a); continue; }
     const f = it.f, m = man.chars[f.type], ad = m.anims[f.anim], x = sx(f.x), y = sy(f.y), sc = zs * f.scale;
-    const key = f.type + ':' + f.anim; const img = f.frozenT > G.t ? tinted(key, [150, 200, 255], 1) : f.sheetTint ? tinted(key, f.sheetTint, 1) : IM[key]; if (!img) continue;
-    const fr = frameOf(ad, f.at); const [cw, ch] = m.cell, [ax, ay] = m.anchor;
+    const key = f.type + ':' + f.anim; if (!IM[key]) continue; const tint = f.frozenT > G.t ? [150, 200, 255] : f.sheetTint;
+    const fr = frameOf(ad, f.at);
     if (f.dead) ctx.globalAlpha = f.at > 2.2 ? Math.max(0, 1 - (f.at - 2.2)) : 1;
     else shadow(x, y, f.r * 1.1 * zs);
     if ((f.elite || f.boss) && O.efectos !== 'reducidos') { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, f.r * 2 * zs); g.addColorStop(0, f.boss ? 'rgba(170,60,255,.35)' : 'rgba(255,190,80,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, f.r * 2 * zs, f.r * 2 * zs * SQ, 0, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
-    ctx.drawImage(img, fr * cw, f.dir * ch, cw, ch, x - ax * sc, y - ay * sc, cw * sc, ch * sc);
-    if (f.flash > 0 && !f.dead) { ctx.globalAlpha = 0.55; ctx.drawImage(flashSheet(key), fr * cw, f.dir * ch, cw, ch, x - ax * sc, y - ay * sc, cw * sc, ch * sc); }
+    drawFrame(key, ad, fr, f.dir, x, y, sc, tint);
+    if (f.flash > 0 && !f.dead) { ctx.globalAlpha = 0.55; drawFrame(key, ad, fr, f.dir, x, y, sc, '#fff8e8', true); }
     ctx.globalAlpha = 1;
     if (f.elite && !f.dead) { const w = 40 * zs; ctx.fillStyle = '#000'; ctx.fillRect(x - w / 2, y - 95 * sc, w, 4 * DPR); ctx.fillStyle = '#e8b04a'; ctx.fillRect(x - w / 2, y - 95 * sc, w * f.hp / f.maxhp, 4 * DPR); }
   }
@@ -884,8 +913,8 @@ function drawScen(o, x, y, z, a) {
 }
 function shadow(x, y, r) { if (!O.sombras) return; ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * SQ * 0.55, 0, 0, 7); ctx.fill(); }
 function drawHero(x, y, zs) {
-  const P = G.P, m = man.chars[G.hero], ad = m.anims[P.anim]; const key = G.hero + ':' + P.anim; const img = IM[key];
-  const fr = frameOf(ad, P.at * P.arate); const [cw, ch] = m.cell, [ax, ay] = m.anchor;
+  const P = G.P, m = man.chars[G.hero], an = m.anims[P.anim] ? P.anim : 'run', ad = m.anims[an]; const key = G.hero + ':' + an;
+  const fr = frameOf(ad, P.at * P.arate);
   // pickup radius hint
   ctx.strokeStyle = 'rgba(216,180,106,.10)'; ctx.lineWidth = 1.5 * DPR; ctx.beginPath(); ctx.ellipse(x, y, G.st.pickup * zs, G.st.pickup * zs * SQ, 0, 0, 7); ctx.stroke();
   shadow(x, y, 28 * zs);
@@ -893,8 +922,8 @@ function drawHero(x, y, zs) {
   if (O.luz) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y - 40 * zs, 0, x, y - 40 * zs, 260 * zs); g.addColorStop(0, 'rgba(255,200,130,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.fillRect(x - 260 * zs, y - 300 * zs, 520 * zs, 520 * zs); ctx.globalCompositeOperation = 'source-over'; }
   if (P.inv > 0 && P.dash == null && Math.floor(G.t * 20) % 2) ctx.globalAlpha = 0.5;
-  ctx.drawImage(img, fr * cw, P.dir * ch, cw, ch, x - ax * zs, y - ay * zs, cw * zs, ch * zs);
-  if (P.hurt > 0) { ctx.globalAlpha = 0.6; ctx.drawImage(tinted(key, [255, 60, 60], 1), fr * cw, P.dir * ch, cw, ch, x - ax * zs, y - ay * zs, cw * zs, ch * zs); }
+  drawFrame(key, ad, fr, P.dir, x, y, zs);
+  if (P.hurt > 0) { ctx.globalAlpha = 0.6; drawFrame(key, ad, fr, P.dir, x, y, zs, [255, 60, 60]); }
   ctx.globalAlpha = 1;
 }
 
@@ -1037,8 +1066,8 @@ $('mPrev').onclick = () => cambiarMaestria(-1); $('mNext').onclick = () => cambi
 pintarMaestria();
 const mh = $('menuHero').getContext('2d'); let mt = 0;
 function menuHero(dt) { mt += dt; const hero = GD.MAESTRIAS[maestria()].hero, m = man.chars[hero], ad = m.anims.idle, img = IM[hero + ':idle']; mh.clearRect(0, 0, 200, 210); if (!img) return;
-  const [cw, ch] = m.cell, [ax, ay] = m.anchor, s = 2.3; mh.fillStyle = 'rgba(0,0,0,.4)'; mh.beginPath(); mh.ellipse(100, 196, 46, 13, 0, 0, 7); mh.fill();
-  mh.drawImage(img, frameOf(ad, mt) * cw, 1 * ch, cw, ch, 100 - ax * s, 196 - ay * s, cw * s, ch * s); }
+  const [sw, sh] = ad.src, [cw, ch] = ad.cell, [ax, ay] = ad.anchor, s = 2.3; mh.fillStyle = 'rgba(0,0,0,.4)'; mh.beginPath(); mh.ellipse(100, 196, 46, 13, 0, 0, 7); mh.fill();
+  mh.imageSmoothingQuality = 'high'; mh.drawImage(img, frameOf(ad, mt) * sw, 1 * sh, sw, sh, 100 - ax * s, 196 - ay * s, cw * s, ch * s); }
 
 // cámara: botón en pantalla con 4 distancias (también rueda del ratón y pellizco)
 const CAMS = [['Cerca', 2.6], ['Normal', 2.0], ['Lejos', 1.5], ['Muy lejos', 1.15]];

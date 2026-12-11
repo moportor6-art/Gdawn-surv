@@ -66,8 +66,8 @@ const DPR = Math.min(window.devicePixelRatio || 1, 2);
 function resize(){ cv.width = cv.clientWidth * DPR; cv.height = cv.clientHeight * DPR; }
 addEventListener('resize', resize); resize();
 
-const NAMES = { hero_soldier:'Héroe (Soldier)', zombie:'Zombie', skeleton:'Esqueleto', bonerat:'Rata de hueso', rifthound:'Rifthound' };
-const ANIMS = { idle:'Idle', run:'Correr', attack:'Atacar', hit:'Golpeado', death:'Muerte' };
+const NAMES = { hero_soldier:'Soldado', hero_demoledor:'Demoledor', hero_ocultista:'Ocultista', hero_nocturna:'Hoja de la Noche', hero_arcanista:'Arcanista', hero_chaman:'Chamán', zombie:'Caminante Muerto', skeleton:'Guerrero Esqueleto', bonerat:'Rechinador Lomóseo', rifthound:'Sabueso Abisal', pet_sabueso:'Sabueso Infernal', pet_cuervo:'Familiar', pet_brezo:'Espinas de Brezo' };
+const ANIMS = { idle:'Idle', run:'Correr', attack:'Atacar', runattack:'Correr y atacar', hit:'Golpeado', death:'Muerte' };
 
 // ---- load images ----
 const imgs = {};
@@ -103,9 +103,9 @@ function drawFloor(f, ox, oy, z){
 // draw one sprite frame with its ground anchor at (x,y)
 function drawSprite(c, a, dir, frame, x, y, z, alpha){
   const m = man.chars[c], img = imgs[c + ':' + a]; if (!img) return;
-  const [cw, ch] = m.cell, [ax, ay] = m.anchor;
+  const ad = m.anims[a], [cw, ch] = ad.cell || m.cell, [ax, ay] = ad.anchor || m.anchor, k = (man.gamePpu || 40) / (man.ppu || 40);
   ctx.globalAlpha = alpha == null ? 1 : alpha;
-  ctx.drawImage(img, frame*cw, dir*ch, cw, ch, x - ax*z, y - ay*z, cw*z, ch*z);
+  ctx.drawImage(img, frame*cw, dir*ch, cw, ch, x - ax*z*k, y - ay*z*k, cw*z*k, ch*z*k);
   ctx.globalAlpha = 1;
 }
 function shadow(x, y, r, z){ ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y, r*z, r*z*SQ*.6, 0, 0, 7); ctx.fill(); }
@@ -150,7 +150,7 @@ function drawViewer(dt){
     shadow(x, y, 30, z); drawSprite(V.c, V.a, d, f, x, y, z);
   }
   const m = man.chars[V.c];
-  $('hud').textContent = `${NAMES[V.c]} · ${ANIMS[V.a]}  frame ${f+1}/${ad.frames} @ ${ad.fps} fps\ncelda ${m.cell[0]}×${m.cell[1]}  FPS ${fps.toFixed(0)}`;
+  $('hud').textContent = `${NAMES[V.c]} · ${ANIMS[V.a]}  frame ${f+1}/${ad.frames} @ ${ad.fps} fps\ncelda ${(ad.cell||m.cell)[0]}×${(ad.cell||m.cell)[1]}  FPS ${fps.toFixed(0)}`;
 }
 
 // ---------------- MOVEMENT TEST ----------------

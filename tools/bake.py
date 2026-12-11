@@ -8,7 +8,8 @@ from character import Character, G, A, tex
 from PIL import Image
 
 PITCH = 50.0
-PPU = 40.0          # final pixels per world unit (hero ~100 px tall)
+PPU = 60.0          # final pixels per world unit (0.5: más nítido; el juego dibuja a 40/60)
+GAME_PPU = 40.0     # unidades del mundo del juego (px a 40 por metro)
 SS = 2              # supersampling
 RSIZE = 640         # render canvas
 MAXF = 12           # max frames per animation
@@ -92,52 +93,68 @@ FLOORS = ['earth/forestdirtdebris01.tex', 'earth/dirtmossy01.tex', 'earth/dirtgr
           'earth/soilforestroots01.tex', 'earth/leaflittermaplebrown01.tex', 'earth/dirtcrackedweeds01.tex']
 
 
+def combinar(ch, run, att):
+    """correr + atacar: piernas y cadera del ciclo de correr, torso, brazos y arma del ataque"""
+    (ar, nr, fr), (aa, na, fa) = run, att
+    names, parent = ch.sk.names, ch.sk.parent
+    arriba = set()
+    for i, n in enumerate(names):
+        j = i
+        while j >= 0:
+            if names[j] == 'Bip01 Spine': arriba.add(n); break
+            j = parent[j]
+    import numpy as np
+    out = {}
+    for n in set(ar) | set(aa):
+        if n in arriba and n in aa: out[n] = aa[n]
+        elif n in ar:
+            idx = [int(round(f / fa * fr)) % nr for f in range(na)]
+            out[n] = ar[n][idx]
+        else: out[n] = aa[n]
+    return out, na, fa
+
+
 def bake_char(R, name, spec, out):
     ch = Character(spec['meshes'], [(m, b, None) for m, b in spec.get('attach', [])])
     s = spec['scale']
-    # ortho scale: pixels per unit at render size = scale * RSIZE / 2
     oscale = PPU * SS * s * 2.0 / RSIZE
     center = (0, 1.2, 0)
-    # ground origin projects to (cx, gy) in render pixels
     cp, sp = math.cos(math.radians(PITCH)), math.sin(math.radians(PITCH))
     oy_ndc = (cp * (0 - center[1]) - sp * (0 - center[2])) * oscale
     gx, gy = RSIZE / 2, RSIZE / 2 * (1 - oy_ndc)
-    raw = {}
-    for an, path in spec['anims'].items():
-        a, nf, fps = ch.anim(path)
+    anims = dict(spec['anims'])
+    loaded = {an: ch.anim(p) for an, p in anims.items()}
+    if spec.get('runattack') or name.startswith('hero_'):
+        loaded['runattack'] = combinar(ch, loaded['run'], loaded['attack'])
+    meta = {'scale': s, 'ppu': PPU, 'anims': {}}
+    os.makedirs(out, exist_ok=True)
+    for an, (a, nf, fps) in loaded.items():
         step = max(1, math.ceil(nf / MAXF))
         frames = list(range(0, nf, step))
         if an == 'death' and frames[-1] != nf - 1: frames.append(nf - 1)
-        rows = []
-        for d in range(8):
-            yaw = d * 45.0
-            rows.append([R.render(ch.parts(a, f), yaw, pitch=PITCH, scale=oscale, center=center) for f in frames])
-        raw[an] = (rows, fps / step, len(frames))
-        print(' ', name, an, nf, '->', len(frames), flush=True)
-    # common crop for whole character
-    bb = None
-    for rows, _, _ in raw.values():
+        rows = [[R.render(ch.parts(a, f), d * 45.0, pitch=PITCH, scale=oscale, center=center) for f in frames] for d in range(8)]
+        # recorte propio de cada animación (más chico = menos memoria)
+        bb = None
         for row in rows:
             for im in row:
                 b = im.getchannel('A').getbbox()
                 if b: bb = b if bb is None else (min(bb[0], b[0]), min(bb[1], b[1]), max(bb[2], b[2]), max(bb[3], b[3]))
-    # keep crop symmetric around ground x so the anchor is the cell centre
-    half = max(gx - bb[0], bb[2] - gx) + 2
-    x0, x1 = int(gx - half), int(gx + half)
-    y0, y1 = int(bb[1]) - 2, int(max(bb[3], gy)) + 2
-    cw, chh = (x1 - x0) // SS, (y1 - y0) // SS
-    meta = {'cell': [cw, chh], 'anchor': [round((gx - x0) / SS, 1), round((gy - y0) / SS, 1)],
-            'scale': s, 'anims': {}}
-    os.makedirs(out, exist_ok=True)
-    for an, (rows, fps, n) in raw.items():
+        half = max(gx - bb[0], bb[2] - gx) + 2
+        x0, x1 = int(gx - half), int(gx + half)
+        y0, y1 = int(bb[1]) - 2, int(max(bb[3], gy)) + 2
+        cw, chh = (x1 - x0) // SS, (y1 - y0) // SS
+        n = len(frames)
         sheet = Image.new('RGBA', (cw * n, chh * 8))
         for d, row in enumerate(rows):
             for i, im in enumerate(row):
-                c = im.crop((x0, y0, x1, y1)).resize((cw, chh), Image.LANCZOS)
-                sheet.paste(c, (i * cw, d * chh))
+                sheet.paste(im.crop((x0, y0, x1, y1)).resize((cw, chh), Image.LANCZOS), (i * cw, d * chh))
         fn = '%s_%s.webp' % (name, an)
         sheet.save(os.path.join(out, fn), 'WEBP', quality=88, method=6)
-        meta['anims'][an] = {'file': fn, 'frames': n, 'fps': round(fps, 2), 'loop': an in ('idle', 'run')}
+        meta['anims'][an] = {'file': fn, 'frames': n, 'fps': round(fps / step, 2), 'loop': an in ('idle', 'run'),
+                             'cell': [cw, chh], 'anchor': [round((gx - x0) / SS, 1), round((gy - y0) / SS, 1)]}
+        print(' ', name, an, nf, '->', n, sheet.size, flush=True)
+    ref = meta['anims'].get('idle') or next(iter(meta['anims'].values()))
+    meta['cell'], meta['anchor'] = ref['cell'], ref['anchor']
     return meta
 
 
@@ -145,7 +162,7 @@ def bake_floors(out):
     os.makedirs(out, exist_ok=True); res = []
     for p in FLOORS:
         im = tex('terraintextures/' + p).convert('RGB')
-        if im.width > 512: im = im.resize((512, 512), Image.LANCZOS)
+        if im.width > 1024: im = im.resize((1024, 1024), Image.LANCZOS)
         fn = 'floor_' + os.path.basename(p).replace('.tex', '.webp')
         im.save(os.path.join(out, fn), 'WEBP', quality=85); res.append(fn)
     return res

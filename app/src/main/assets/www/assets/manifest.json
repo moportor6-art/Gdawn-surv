@@ -1,527 +1,1096 @@
 {
  "chars": {
   "hero_soldier": {
-   "cell": [
-    170,
-    178
-   ],
-   "anchor": [
-    85.0,
-    113.4
-   ],
    "scale": 1.0,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "hero_soldier_idle.webp",
      "frames": 11,
      "fps": 5.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      169,
+      174
+     ],
+     "anchor": [
+      84.5,
+      138.8
+     ]
     },
     "run": {
      "file": "hero_soldier_run.webp",
      "frames": 9,
      "fps": 10.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      179,
+      177
+     ],
+     "anchor": [
+      89.5,
+      147.3
+     ]
     },
     "attack": {
      "file": "hero_soldier_attack.webp",
      "frames": 10,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      242,
+      204
+     ],
+     "anchor": [
+      121.0,
+      169.3
+     ]
     },
     "hit": {
      "file": "hero_soldier_hit.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      157,
+      193
+     ],
+     "anchor": [
+      78.5,
+      151.3
+     ]
     },
     "death": {
      "file": "hero_soldier_death.webp",
      "frames": 13,
      "fps": 3.75,
-     "loop": false
+     "loop": false,
+     "cell": [
+      254,
+      239
+     ],
+     "anchor": [
+      127.0,
+      142.8
+     ]
+    },
+    "runattack": {
+     "file": "hero_soldier_runattack.webp",
+     "frames": 10,
+     "fps": 15.0,
+     "loop": false,
+     "cell": [
+      238,
+      221
+     ],
+     "anchor": [
+      119.0,
+      182.3
+     ]
     }
-   }
-  },
-  "zombie": {
+   },
    "cell": [
-    197,
-    159
+    169,
+    174
    ],
    "anchor": [
-    98.5,
-    109.8
-   ],
+    84.5,
+    138.8
+   ]
+  },
+  "zombie": {
    "scale": 0.95,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "zombie_idle.webp",
      "frames": 12,
      "fps": 3.75,
-     "loop": true
+     "loop": true,
+     "cell": [
+      76,
+      136
+     ],
+     "anchor": [
+      38.0,
+      112.5
+     ]
     },
     "run": {
      "file": "zombie_run.webp",
      "frames": 11,
      "fps": 5.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      88,
+      148
+     ],
+     "anchor": [
+      44.0,
+      116.5
+     ]
     },
     "attack": {
      "file": "zombie_attack.webp",
      "frames": 10,
      "fps": 6.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      158,
+      200
+     ],
+     "anchor": [
+      79.0,
+      154.5
+     ]
     },
     "hit": {
      "file": "zombie_hit.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      109,
+      140
+     ],
+     "anchor": [
+      54.5,
+      113.0
+     ]
     },
     "death": {
      "file": "zombie_death.webp",
      "frames": 11,
      "fps": 10.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      294,
+      238
+     ],
+     "anchor": [
+      147.0,
+      164.5
+     ]
     }
-   }
-  },
-  "skeleton": {
+   },
    "cell": [
-    158,
-    130
+    76,
+    136
    ],
    "anchor": [
-    79.0,
-    97.8
-   ],
+    38.0,
+    112.5
+   ]
+  },
+  "skeleton": {
    "scale": 0.95,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "skeleton_idle.webp",
      "frames": 12,
      "fps": 3.33,
-     "loop": true
+     "loop": true,
+     "cell": [
+      121,
+      143
+     ],
+     "anchor": [
+      60.5,
+      110.0
+     ]
     },
     "run": {
      "file": "skeleton_run.webp",
      "frames": 11,
      "fps": 10.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      102,
+      150
+     ],
+     "anchor": [
+      51.0,
+      115.5
+     ]
     },
     "attack": {
      "file": "skeleton_attack.webp",
      "frames": 11,
      "fps": 7.5,
-     "loop": false
+     "loop": false,
+     "cell": [
+      173,
+      177
+     ],
+     "anchor": [
+      86.5,
+      140.5
+     ]
     },
     "hit": {
      "file": "skeleton_hit.webp",
      "frames": 8,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      119,
+      144
+     ],
+     "anchor": [
+      59.5,
+      111.5
+     ]
     },
     "death": {
      "file": "skeleton_death.webp",
      "frames": 11,
      "fps": 5.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      236,
+      193
+     ],
+     "anchor": [
+      118.0,
+      146.0
+     ]
     }
-   }
-  },
-  "bonerat": {
+   },
    "cell": [
-    120,
-    118
+    121,
+    143
    ],
    "anchor": [
-    60.0,
-    62.0
-   ],
+    60.5,
+    110.0
+   ]
+  },
+  "bonerat": {
    "scale": 0.42,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "bonerat_idle.webp",
      "frames": 12,
      "fps": 4.29,
-     "loop": true
+     "loop": true,
+     "cell": [
+      154,
+      123
+     ],
+     "anchor": [
+      77.0,
+      75.9
+     ]
     },
     "run": {
      "file": "bonerat_run.webp",
      "frames": 9,
      "fps": 15.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      178,
+      152
+     ],
+     "anchor": [
+      89.0,
+      92.9
+     ]
     },
     "attack": {
      "file": "bonerat_attack.webp",
      "frames": 12,
      "fps": 10.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      156,
+      135
+     ],
+     "anchor": [
+      78.0,
+      85.9
+     ]
     },
     "hit": {
      "file": "bonerat_hit.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      133,
+      112
+     ],
+     "anchor": [
+      66.5,
+      73.9
+     ]
     },
     "death": {
      "file": "bonerat_death.webp",
      "frames": 11,
      "fps": 10.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      150,
+      159
+     ],
+     "anchor": [
+      75.0,
+      74.4
+     ]
     }
-   }
-  },
-  "rifthound": {
+   },
    "cell": [
-    206,
-    162
+    154,
+    123
    ],
    "anchor": [
-    103.0,
-    89.9
-   ],
+    77.0,
+    75.9
+   ]
+  },
+  "rifthound": {
    "scale": 0.5,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "rifthound_idle.webp",
      "frames": 11,
      "fps": 7.5,
-     "loop": true
+     "loop": true,
+     "cell": [
+      173,
+      144
+     ],
+     "anchor": [
+      86.5,
+      97.1
+     ]
     },
     "run": {
      "file": "rifthound_run.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      211,
+      170
+     ],
+     "anchor": [
+      105.5,
+      116.6
+     ]
     },
     "attack": {
      "file": "rifthound_attack.webp",
      "frames": 12,
      "fps": 10.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      174,
+      181
+     ],
+     "anchor": [
+      87.0,
+      123.1
+     ]
     },
     "hit": {
      "file": "rifthound_hit.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      170,
+      143
+     ],
+     "anchor": [
+      85.0,
+      95.1
+     ]
     },
     "death": {
      "file": "rifthound_death.webp",
      "frames": 12,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      308,
+      241
+     ],
+     "anchor": [
+      154.0,
+      134.1
+     ]
     }
-   }
-  },
-  "hero_demoledor": {
+   },
    "cell": [
-    159,
-    165
+    173,
+    144
    ],
    "anchor": [
-    79.5,
-    102.9
-   ],
+    86.5,
+    97.1
+   ]
+  },
+  "hero_demoledor": {
    "scale": 1.0,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "hero_demoledor_idle.webp",
      "frames": 11,
      "fps": 5.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      174,
+      179
+     ],
+     "anchor": [
+      87.0,
+      152.3
+     ]
     },
     "run": {
      "file": "hero_demoledor_run.webp",
      "frames": 9,
      "fps": 10.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      135,
+      173
+     ],
+     "anchor": [
+      67.5,
+      143.8
+     ]
     },
     "attack": {
      "file": "hero_demoledor_attack.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      173,
+      182
+     ],
+     "anchor": [
+      86.5,
+      153.8
+     ]
     },
     "hit": {
      "file": "hero_demoledor_hit.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      173,
+      179
+     ],
+     "anchor": [
+      86.5,
+      151.8
+     ]
     },
     "death": {
      "file": "hero_demoledor_death.webp",
      "frames": 13,
      "fps": 3.75,
-     "loop": false
+     "loop": false,
+     "cell": [
+      237,
+      235
+     ],
+     "anchor": [
+      118.5,
+      142.8
+     ]
+    },
+    "runattack": {
+     "file": "hero_demoledor_runattack.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false,
+     "cell": [
+      179,
+      191
+     ],
+     "anchor": [
+      89.5,
+      157.3
+     ]
     }
-   }
-  },
-  "hero_ocultista": {
+   },
    "cell": [
-    147,
-    154
+    174,
+    179
    ],
    "anchor": [
-    73.5,
-    97.4
-   ],
+    87.0,
+    152.3
+   ]
+  },
+  "hero_ocultista": {
    "scale": 1.0,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "hero_ocultista_idle.webp",
      "frames": 11,
      "fps": 5.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      162,
+      168
+     ],
+     "anchor": [
+      81.0,
+      135.8
+     ]
     },
     "run": {
      "file": "hero_ocultista_run.webp",
      "frames": 9,
      "fps": 10.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      175,
+      176
+     ],
+     "anchor": [
+      87.5,
+      145.8
+     ]
     },
     "attack": {
      "file": "hero_ocultista_attack.webp",
      "frames": 8,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      151,
+      167
+     ],
+     "anchor": [
+      75.5,
+      128.8
+     ]
     },
     "hit": {
      "file": "hero_ocultista_hit.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      150,
+      184
+     ],
+     "anchor": [
+      75.0,
+      144.3
+     ]
     },
     "death": {
      "file": "hero_ocultista_death.webp",
      "frames": 13,
      "fps": 3.75,
-     "loop": false
+     "loop": false,
+     "cell": [
+      220,
+      215
+     ],
+     "anchor": [
+      110.0,
+      129.8
+     ]
+    },
+    "runattack": {
+     "file": "hero_ocultista_runattack.webp",
+     "frames": 8,
+     "fps": 15.0,
+     "loop": false,
+     "cell": [
+      147,
+      169
+     ],
+     "anchor": [
+      73.5,
+      132.8
+     ]
     }
-   }
-  },
-  "hero_nocturna": {
+   },
    "cell": [
-    183,
-    193
+    162,
+    168
    ],
    "anchor": [
-    91.5,
-    120.9
-   ],
+    81.0,
+    135.8
+   ]
+  },
+  "hero_nocturna": {
    "scale": 1.0,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "hero_nocturna_idle.webp",
      "frames": 11,
      "fps": 5.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      196,
+      180
+     ],
+     "anchor": [
+      98.0,
+      147.8
+     ]
     },
     "run": {
      "file": "hero_nocturna_run.webp",
      "frames": 9,
      "fps": 10.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      206,
+      196
+     ],
+     "anchor": [
+      103.0,
+      159.8
+     ]
     },
     "attack": {
      "file": "hero_nocturna_attack.webp",
      "frames": 10,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      224,
+      212
+     ],
+     "anchor": [
+      112.0,
+      180.8
+     ]
     },
     "hit": {
      "file": "hero_nocturna_hit.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      182,
+      197
+     ],
+     "anchor": [
+      91.0,
+      157.3
+     ]
     },
     "death": {
      "file": "hero_nocturna_death.webp",
      "frames": 13,
      "fps": 3.75,
-     "loop": false
+     "loop": false,
+     "cell": [
+      272,
+      254
+     ],
+     "anchor": [
+      136.0,
+      145.8
+     ]
+    },
+    "runattack": {
+     "file": "hero_nocturna_runattack.webp",
+     "frames": 10,
+     "fps": 15.0,
+     "loop": false,
+     "cell": [
+      236,
+      219
+     ],
+     "anchor": [
+      118.0,
+      185.8
+     ]
     }
-   }
-  },
-  "hero_arcanista": {
+   },
    "cell": [
-    159,
-    171
+    196,
+    180
    ],
    "anchor": [
-    79.5,
-    107.9
-   ],
+    98.0,
+    147.8
+   ]
+  },
+  "hero_arcanista": {
    "scale": 1.0,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "hero_arcanista_idle.webp",
      "frames": 11,
      "fps": 5.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      188,
+      183
+     ],
+     "anchor": [
+      94.0,
+      147.8
+     ]
     },
     "run": {
      "file": "hero_arcanista_run.webp",
      "frames": 9,
      "fps": 10.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      201,
+      189
+     ],
+     "anchor": [
+      100.5,
+      154.3
+     ]
     },
     "attack": {
      "file": "hero_arcanista_attack.webp",
      "frames": 8,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      179,
+      180
+     ],
+     "anchor": [
+      89.5,
+      142.3
+     ]
     },
     "hit": {
      "file": "hero_arcanista_hit.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      182,
+      203
+     ],
+     "anchor": [
+      91.0,
+      161.3
+     ]
     },
     "death": {
      "file": "hero_arcanista_death.webp",
      "frames": 13,
      "fps": 3.75,
-     "loop": false
+     "loop": false,
+     "cell": [
+      237,
+      240
+     ],
+     "anchor": [
+      118.5,
+      145.8
+     ]
+    },
+    "runattack": {
+     "file": "hero_arcanista_runattack.webp",
+     "frames": 8,
+     "fps": 15.0,
+     "loop": false,
+     "cell": [
+      164,
+      179
+     ],
+     "anchor": [
+      82.0,
+      140.3
+     ]
     }
-   }
-  },
-  "hero_chaman": {
+   },
    "cell": [
-    207,
-    221
+    188,
+    183
    ],
    "anchor": [
-    103.5,
-    136.9
-   ],
+    94.0,
+    147.8
+   ]
+  },
+  "hero_chaman": {
    "scale": 1.0,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "hero_chaman_idle.webp",
      "frames": 11,
      "fps": 5.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      229,
+      214
+     ],
+     "anchor": [
+      114.5,
+      182.3
+     ]
     },
     "run": {
      "file": "hero_chaman_run.webp",
      "frames": 9,
      "fps": 10.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      214,
+      209
+     ],
+     "anchor": [
+      107.0,
+      178.8
+     ]
     },
     "attack": {
      "file": "hero_chaman_attack.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      310,
+      330
+     ],
+     "anchor": [
+      155.0,
+      204.3
+     ]
     },
     "hit": {
      "file": "hero_chaman_hit.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      221,
+      221
+     ],
+     "anchor": [
+      110.5,
+      183.3
+     ]
     },
     "death": {
      "file": "hero_chaman_death.webp",
      "frames": 13,
      "fps": 3.75,
-     "loop": false
+     "loop": false,
+     "cell": [
+      262,
+      259
+     ],
+     "anchor": [
+      131.0,
+      166.3
+     ]
+    },
+    "runattack": {
+     "file": "hero_chaman_runattack.webp",
+     "frames": 11,
+     "fps": 15.0,
+     "loop": false,
+     "cell": [
+      337,
+      337
+     ],
+     "anchor": [
+      168.5,
+      213.8
+     ]
     }
-   }
-  },
-  "pet_sabueso": {
+   },
    "cell": [
-    166,
-    142
+    229,
+    214
    ],
    "anchor": [
-    83.0,
-    89.4
-   ],
+    114.5,
+    182.3
+   ]
+  },
+  "pet_sabueso": {
    "scale": 0.5,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "pet_sabueso_idle.webp",
      "frames": 11,
      "fps": 7.5,
-     "loop": true
+     "loop": true,
+     "cell": [
+      159,
+      169
+     ],
+     "anchor": [
+      79.5,
+      105.1
+     ]
     },
     "run": {
      "file": "pet_sabueso_run.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      216,
+      181
+     ],
+     "anchor": [
+      108.0,
+      117.1
+     ]
     },
     "attack": {
      "file": "pet_sabueso_attack.webp",
      "frames": 11,
      "fps": 10.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      248,
+      213
+     ],
+     "anchor": [
+      124.0,
+      134.1
+     ]
     }
-   }
-  },
-  "pet_cuervo": {
+   },
    "cell": [
-    146,
-    128
+    159,
+    169
    ],
    "anchor": [
-    73.0,
-    127.1
-   ],
+    79.5,
+    105.1
+   ]
+  },
+  "pet_cuervo": {
    "scale": 1.3,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "pet_cuervo_idle.webp",
      "frames": 10,
      "fps": 7.5,
-     "loop": true
+     "loop": true,
+     "cell": [
+      136,
+      172
+     ],
+     "anchor": [
+      68.0,
+      171.7
+     ]
     },
     "run": {
      "file": "pet_cuervo_run.webp",
      "frames": 11,
      "fps": 10.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      130,
+      180
+     ],
+     "anchor": [
+      65.0,
+      179.7
+     ]
     },
     "attack": {
      "file": "pet_cuervo_attack.webp",
      "frames": 12,
      "fps": 7.5,
-     "loop": false
+     "loop": false,
+     "cell": [
+      217,
+      191
+     ],
+     "anchor": [
+      108.5,
+      190.2
+     ]
     }
-   }
-  },
-  "pet_brezo": {
+   },
    "cell": [
-    149,
-    170
+    136,
+    172
    ],
    "anchor": [
-    74.5,
-    117.4
-   ],
+    68.0,
+    171.7
+   ]
+  },
+  "pet_brezo": {
    "scale": 0.45,
+   "ppu": 60.0,
    "anims": {
     "idle": {
      "file": "pet_brezo_idle.webp",
      "frames": 11,
      "fps": 4.29,
-     "loop": true
+     "loop": true,
+     "cell": [
+      164,
+      164
+     ],
+     "anchor": [
+      82.0,
+      107.8
+     ]
     },
     "run": {
      "file": "pet_brezo_run.webp",
      "frames": 11,
      "fps": 15.0,
-     "loop": true
+     "loop": true,
+     "cell": [
+      223,
+      195
+     ],
+     "anchor": [
+      111.5,
+      116.8
+     ]
     },
     "attack": {
      "file": "pet_brezo_attack.webp",
      "frames": 11,
      "fps": 6.0,
-     "loop": false
+     "loop": false,
+     "cell": [
+      214,
+      248
+     ],
+     "anchor": [
+      107.0,
+      175.3
+     ]
     }
-   }
+   },
+   "cell": [
+    164,
+    164
+   ],
+   "anchor": [
+    82.0,
+    107.8
+   ]
   }
  },
  "floors": [
@@ -537,111 +1106,111 @@
   "barrel": {
    "file": "barrel.webp",
    "cell": [
-    46,
-    70
+    68,
+    104
    ],
    "anchor": [
-    23.0,
-    54.4
+    34.0,
+    80.8
    ]
   },
   "barrel_slim": {
    "file": "barrel_slim.webp",
    "cell": [
-    29,
-    58
+    42,
+    87
    ],
    "anchor": [
-    14.5,
-    48.4
+    21.0,
+    72.3
    ]
   },
   "crate": {
    "file": "crate.webp",
    "cell": [
-    47,
-    57
+    69,
+    85
    ],
    "anchor": [
-    23.5,
-    39.4
+    34.5,
+    58.3
    ]
   },
   "jug": {
    "file": "jug.webp",
    "cell": [
-    34,
-    51
+    50,
+    76
    ],
    "anchor": [
-    17.0,
-    40.4
+    25.0,
+    59.8
    ]
   },
   "bonepile": {
    "file": "bonepile.webp",
    "cell": [
-    85,
-    84
+    127,
+    125
    ],
    "anchor": [
-    42.5,
-    42.4
+    63.5,
+    63.3
    ]
   },
   "mortero": {
    "file": "mortero.webp",
    "cell": [
-    48,
-    61
+    71,
+    91
    ],
    "anchor": [
-    24.0,
-    44.9
+    35.5,
+    67.3
    ]
   },
   "totem": {
    "file": "totem.webp",
    "cell": [
-    49,
-    85
+    73,
+    126
    ],
    "anchor": [
-    24.5,
-    65.4
+    36.5,
+    97.3
    ]
   },
   "mina": {
    "file": "mina.webp",
    "cell": [
-    32,
-    25
+    47,
+    37
    ],
    "anchor": [
-    16.0,
-    14.4
+    23.5,
+    21.3
    ]
   },
   "granada": {
    "file": "granada.webp",
    "cell": [
-    11,
-    14
+    15,
+    20
    ],
    "anchor": [
-    5.5,
-    12.4
+    7.5,
+    17.8
    ]
   },
   "lata": {
    "file": "lata.webp",
    "cell": [
-    12,
-    26
+    17,
+    38
    ],
    "anchor": [
-    6.0,
-    15.4
+    8.5,
+    22.8
    ]
   }
  },
@@ -978,422 +1547,422 @@
   "arbol_seco_g": {
    "file": "arbol_seco_g.webp",
    "cell": [
-    104,
-    210
+    69,
+    140
    ],
    "anchor": [
-    52.1,
-    210.3
+    34.7,
+    140.2
    ],
    "kind": "arbol",
-   "r": 6.2,
-   "h": 668.1
+   "r": 4.1,
+   "h": 1002.2
   },
   "arbol_seco_m": {
    "file": "arbol_seco_m.webp",
    "cell": [
-    181,
-    273
+    120,
+    182
    ],
    "anchor": [
-    90.6,
-    273.1
+    60.4,
+    182.1
    ],
    "kind": "arbol",
-   "r": 12.7,
-   "h": 531.3
+   "r": 8.4,
+   "h": 796.9
   },
   "arbol_seco_c": {
    "file": "arbol_seco_c.webp",
    "cell": [
-    155,
-    254
+    158,
+    260
    ],
    "anchor": [
-    77.5,
-    248.2
+    79.4,
+    254.4
    ],
    "kind": "arbol",
-   "r": 12.4,
-   "h": 371.3
+   "r": 12.6,
+   "h": 556.9
   },
   "alamo_muerto": {
    "file": "alamo_muerto.webp",
    "cell": [
-    180,
-    288
+    120,
+    192
    ],
    "anchor": [
-    90.4,
-    288.3
+    60.3,
+    192.2
    ],
    "kind": "arbol",
-   "r": 12.6,
-   "h": 471.3
+   "r": 8.4,
+   "h": 707.0
   },
   "alamo_seco": {
    "file": "alamo_seco.webp",
    "cell": [
-    206,
-    311
+    137,
+    207
    ],
    "anchor": [
-    103.4,
-    310.7
+    69.0,
+    207.1
    ],
    "kind": "arbol",
-   "r": 14.4,
-   "h": 476.7
+   "r": 9.6,
+   "h": 715.0
   },
   "manzano": {
    "file": "manzano.webp",
    "cell": [
-    314,
-    339
+    275,
+    298
    ],
    "anchor": [
-    157.0,
-    302.8
+    137.8,
+    265.9
    ],
    "kind": "arbol",
-   "r": 22.0,
-   "h": 401.3
+   "r": 19.3,
+   "h": 602.0
   },
   "tronco_caido": {
    "file": "tronco_caido.webp",
    "cell": [
-    292,
-    275
+    208,
+    196
    ],
    "anchor": [
-    146.0,
-    165.8
+    104.1,
+    118.3
    ],
    "kind": "tronco",
-   "r": 43.8,
-   "h": 82.8
+   "r": 31.2,
+   "h": 124.2
   },
   "tocon": {
    "file": "tocon.webp",
    "cell": [
-    249,
-    279
+    297,
+    334
    ],
    "anchor": [
-    124.5,
-    244.8
+    148.9,
+    293.2
    ],
    "kind": "tronco",
-   "r": 43.6,
-   "h": 343.6
+   "r": 52.0,
+   "h": 515.4
   },
   "arbusto_seco": {
    "file": "arbusto_seco.webp",
    "cell": [
-    221,
-    179
+    296,
+    250
    ],
    "anchor": [
-    110.5,
-    169.9
+    148.0,
+    237.1
    ],
    "kind": "arbusto",
    "r": 0.0,
-   "h": 179.2
+   "h": 268.8
   },
   "zarzas": {
    "file": "zarzas.webp",
    "cell": [
-    274,
-    253
+    325,
+    302
    ],
    "anchor": [
-    137.0,
-    220.6
+    162.9,
+    263.1
    ],
    "kind": "arbusto",
    "r": 0.0,
-   "h": 220.8
+   "h": 331.2
   },
   "arbusto_otono": {
    "file": "arbusto_otono.webp",
    "cell": [
-    189,
-    222
+    283,
+    333
    ],
    "anchor": [
-    94.5,
-    164.6
+    141.5,
+    246.9
    ],
    "kind": "arbusto",
    "r": 0.0,
-   "h": 143.0
+   "h": 214.5
   },
   "roca_g": {
    "file": "roca_g.webp",
    "cell": [
-    102,
-    176
+    68,
+    117
    ],
    "anchor": [
-    51.1,
-    169.4
+    34.1,
+    113.0
    ],
    "kind": "roca",
-   "r": 35.7,
-   "h": 918.9
+   "r": 23.8,
+   "h": 1378.4
   },
   "roca_m": {
    "file": "roca_m.webp",
    "cell": [
-    179,
-    235
+    268,
+    351
    ],
    "anchor": [
-    89.5,
-    196.5
+    134.0,
+    293.7
    ],
    "kind": "roca",
-   "r": 62.6,
-   "h": 275.9
+   "r": 93.8,
+   "h": 413.8
   },
   "roca_c": {
    "file": "roca_c.webp",
    "cell": [
-    146,
-    203
+    218,
+    304
    ],
    "anchor": [
-    73.0,
-    169.6
+    109.0,
+    254.1
    ],
    "kind": "roca",
-   "r": 47.5,
-   "h": 241.1
+   "r": 70.9,
+   "h": 361.7
   },
   "menhir": {
    "file": "menhir.webp",
    "cell": [
-    127,
-    245
+    133,
+    260
    ],
    "anchor": [
-    63.5,
-    236.4
+    67.0,
+    251.5
    ],
    "kind": "roca",
-   "r": 31.8,
-   "h": 364.5
+   "r": 33.2,
+   "h": 546.8
   },
   "lapida_1": {
    "file": "lapida_1.webp",
    "cell": [
-    54,
-    98
+    80,
+    146
    ],
    "anchor": [
-    27.0,
-    77.0
+    40.0,
+    114.7
    ],
    "kind": "tumba",
-   "r": 13.5,
-   "h": 116.6
+   "r": 20.0,
+   "h": 174.8
   },
   "lapida_2": {
    "file": "lapida_2.webp",
    "cell": [
-    44,
-    68
+    65,
+    102
    ],
    "anchor": [
-    22.0,
-    56.1
+    32.5,
+    84.2
    ],
    "kind": "tumba",
-   "r": 11.0,
-   "h": 82.0
+   "r": 16.2,
+   "h": 123.0
   },
   "tumbas": {
    "file": "tumbas.webp",
    "cell": [
-    218,
-    181
+    326,
+    271
    ],
    "anchor": [
-    109.0,
-    121.6
+    163.0,
+    182.2
    ],
    "kind": "suelo",
    "r": 0.0,
-   "h": 100.5
+   "h": 150.8
   },
   "columna": {
    "file": "columna.webp",
    "cell": [
-    214,
-    468
+    187,
+    387
    ],
    "anchor": [
-    107.0,
-    359.5
+    93.7,
+    291.6
    ],
    "kind": "ruina",
-   "r": 64.2,
-   "h": 401.8
+   "r": 56.1,
+   "h": 602.7
   },
   "muro_piedra": {
    "file": "muro_piedra.webp",
    "cell": [
-    164,
-    246
+    206,
+    309
    ],
    "anchor": [
-    82.0,
-    149.1
+    103.1,
+    186.9
    ],
    "kind": "ruina",
-   "r": 32.8,
-   "h": 98.5
+   "r": 41.2,
+   "h": 147.8
   },
   "estatua": {
    "file": "estatua.webp",
    "cell": [
-    124,
-    225
+    185,
+    336
    ],
    "anchor": [
-    62.0,
-    178.5
+    92.5,
+    266.7
    ],
    "kind": "ruina",
-   "r": 24.8,
-   "h": 272.1
+   "r": 37.0,
+   "h": 408.2
   },
   "carreta_rota": {
    "file": "carreta_rota.webp",
    "cell": [
-    215,
-    224
+    321,
+    334
    ],
    "anchor": [
-    107.5,
-    143.6
+    160.5,
+    214.9
    ],
    "kind": "objeto",
-   "r": 43.0,
-   "h": 131.9
+   "r": 64.2,
+   "h": 197.9
   },
   "espantapajaros": {
    "file": "espantapajaros.webp",
    "cell": [
-    157,
-    130
+    234,
+    194
    ],
    "anchor": [
-    78.5,
-    122.7
+    117.0,
+    183.2
    ],
    "kind": "objeto",
-   "r": 19.6,
-   "h": 156.1
+   "r": 29.2,
+   "h": 234.2
   },
   "pajar": {
    "file": "pajar.webp",
    "cell": [
-    151,
-    138
+    225,
+    205
    ],
    "anchor": [
-    75.5,
-    80.5
+    112.5,
+    119.8
    ],
    "kind": "objeto",
-   "r": 45.3,
-   "h": 98.3
+   "r": 67.5,
+   "h": 147.4
   },
   "ataudes": {
    "file": "ataudes.webp",
    "cell": [
-    145,
-    124
+    216,
+    185
    ],
    "anchor": [
-    72.5,
-    81.1
+    108.0,
+    121.7
    ],
    "kind": "objeto",
-   "r": 36.2,
-   "h": 111.6
+   "r": 54.0,
+   "h": 167.4
   },
   "huesos": {
    "file": "huesos.webp",
    "cell": [
-    59,
-    49
+    87,
+    73
    ],
    "anchor": [
-    29.5,
-    32.7
+    43.5,
+    48.6
    ],
    "kind": "suelo",
    "r": 0.0,
-   "h": 28.6
+   "h": 42.8
   },
   "vaca_muerta": {
    "file": "vaca_muerta.webp",
    "cell": [
-    140,
-    136
+    209,
+    203
    ],
    "anchor": [
-    70.0,
-    69.8
+    104.5,
+    104.0
    ],
    "kind": "suelo",
    "r": 0.0,
-   "h": 41.9
+   "h": 62.9
   },
   "caballo_muerto": {
    "file": "caballo_muerto.webp",
    "cell": [
-    138,
-    120
+    206,
+    180
    ],
    "anchor": [
-    69.0,
-    64.7
+    103.0,
+    96.6
    ],
    "kind": "suelo",
    "r": 0.0,
-   "h": 32.3
+   "h": 48.5
   },
   "cerca": {
    "file": "cerca.webp",
    "cell": [
-    171,
-    165
+    256,
+    246
    ],
    "anchor": [
-    85.5,
-    121.6
+    128.0,
+    181.5
    ],
    "kind": "objeto",
-   "r": 25.6,
-   "h": 146.8
+   "r": 38.4,
+   "h": 220.3
   },
   "pozo": {
    "file": "pozo.webp",
    "cell": [
-    157,
-    223
+    234,
+    333
    ],
    "anchor": [
-    78.5,
-    189.9
+    117.0,
+    284.4
    ],
    "kind": "objeto",
-   "r": 54.9,
-   "h": 247.9
+   "r": 81.9,
+   "h": 371.8
   }
  },
  "fx": {
@@ -1427,5 +1996,7 @@
   "fuego_morado": "fuego_morado.webp",
   "anillo_humo": "anillo_humo.webp",
   "haz": "haz.webp"
- }
+ },
+ "ppu": 60.0,
+ "gamePpu": 40.0
 }

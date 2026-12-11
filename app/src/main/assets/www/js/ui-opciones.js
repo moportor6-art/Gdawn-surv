@@ -9,7 +9,7 @@ const UIOPC = (() => {
   const PAGS = {
     graficos: ['Gráficos', () => [
       ...(NATIVO ? [sel('orientacion', 'Pantalla', [['horizontal', 'Horizontal (recomendada)'], ['vertical', 'Vertical'], ['auto', 'Girar con el teléfono']])] : []),
-      sel('calidad', 'Resolución', [['alta', 'Alta (nítida)'], ['media', 'Media'], ['baja', 'Baja (más FPS)']]),
+      sel('calidad', 'Resolución', [['ultra', 'Ultra (nativa, la más nítida)'], ['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja (más FPS)']]),
       sel('efectos', 'Efectos', [['todos', 'Todos'], ['reducidos', 'Reducidos']]),
       sel('fps', 'Límite de FPS', [['0', 'Sin límite'], ['120', '120'], ['90', '90'], ['60', '60'], ['30', '30']]),
       ...(OPC.frecuencias().length > 1 ? [sel('hz', 'Frecuencia de pantalla', [['0', 'La más alta'], ...OPC.frecuencias().map(h => [String(h), h + ' Hz'])])] : []),

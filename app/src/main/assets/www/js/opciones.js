@@ -5,7 +5,7 @@ const NATIVO = window.BRNative || null;
 const OPC = (() => {
   const BASE = {
     // gráficos
-    calidad: 'alta',      // resolución del lienzo: alta (hasta 2x), media (1.5x), baja (1x)
+    calidad: 'ultra',     // resolución del lienzo: ultra (la nativa del teléfono, hasta 3x), alta (2x), media (1.5x), baja (1x)
     efectos: 'todos',     // todos | reducidos (menos efectos y brillos a la vez)
     fps: 0,               // límite: 0 = sin límite (la frecuencia de la pantalla), 120, 90, 60, 30
     hz: 0,                // frecuencia de la pantalla en Android: 0 = la más alta
@@ -25,7 +25,7 @@ const OPC = (() => {
     joy: 'normal',        // tamaño del joystick: chico | normal | grande
     joyModo: 'flotante',  // flotante (aparece donde tocas) | fijo (abajo a la izquierda)
     orientacion: 'horizontal', // horizontal (predeterminada, pantalla ancha) | vertical | auto (solo Android)
-    v: 3,                 // versión del formato de opciones
+    v: 4,                 // versión del formato de opciones
   };
   let o = Object.assign({}, BASE);
   try {
@@ -38,7 +38,9 @@ const OPC = (() => {
       if (viejo('nums') !== undefined) o.numeros = viejo('nums');
     }
     // 0.3: la pantalla horizontal pasa a ser la predeterminada (antes era 'auto')
-    if ((o.v || 0) < 3) { if (o.orientacion === 'auto') o.orientacion = 'horizontal'; o.v = 3; localStorage.setItem('gds-opciones', JSON.stringify(o)); }
+    if ((o.v || 0) < 3) { if (o.orientacion === 'auto') o.orientacion = 'horizontal'; }
+    // 0.4.2: resolución nativa del teléfono por defecto (antes se limitaba a 2x y se veía borroso)
+    if ((o.v || 0) < 4) { if (o.calidad === 'alta') o.calidad = 'ultra'; o.v = 4; localStorage.setItem('gds-opciones', JSON.stringify(o)); }
   } catch (e) { /* sin almacenamiento: valores por defecto */ }
   const avisos = [];
   function poner(k, v) {
@@ -78,7 +80,7 @@ const OPC = (() => {
     try { if (NATIVO && NATIVO.refreshRates) return [...new Set(NATIVO.refreshRates().split(',').filter(Boolean).map(Number))].sort((a, b) => a - b); } catch (e) { /* nada */ }
     return [];
   }
-  const DPR = { alta: 2, media: 1.5, baja: 1 };
+  const DPR = { ultra: 3, alta: 2, media: 1.5, baja: 1 };
   aplicarNativo('*');
   return {
     get datos() { return o; }, BASE,

@@ -4,7 +4,7 @@
 
 ✅ hecho y subido · 🟡 hecho, falta probar en tu celular · ⬜ pendiente · 🗂 necesita archivos del juego
 
-### YA HECHO (0.1 → 0.4.1)
+### YA HECHO (0.1 → 0.4.2)
 - ✅ **0.1 · Prueba de recursos:** extractor `.arc`, texturas `.tex`, modelos `.msh`, animaciones `.anm` con skinning; sprites de 8 direcciones del héroe Soldier (espada y escudo), zombie, esqueleto, rata de hueso y rifthound; visor web
 - 🟡 **0.2 · Prueba jugable:** joystick, auto-ataque, 6 habilidades del Soldado, 8 pasivas, oleadas, hordas, élites, jefe Rifthound Alfa, orbes de XP, pociones, imán, oro, rompibles, subir de nivel, resultados, modo sin fin
 - 🟡 **0.2.1 · APK y actualizador:** APK de Android con el actualizador de Ragnarok Survivor (Releases de GitHub), prueba automática antes de publicar, opciones de Gráficos, Sonido, Controles y Actualizador, botón atrás
@@ -13,6 +13,7 @@
 - 🟡 **0.3.0 · Sonido real:** música, ambiente y efectos originales de `Sound.arc`; nombres oficiales en español de `Text_ES.arc`
 - 🟡 **0.3.1 · Escenario de Grim Dawn** (sale junto con la 0.3.2): 31 objetos reales de Level Art, mundo por trozos con cementerios, ruinas, granjas y pozos, colisión y niebla
 - 🟡 **0.3.2 · Guardado, Santuario y Registro:** oro que se queda, 9 mejoras permanentes, récords, estadísticas y respaldo
+- 🟡 **0.4.2 · Atacar corriendo y más nitidez:** animación horneada de correr y atacar a la vez (piernas del ciclo de correr, torso y arma del ataque) para los 6 héroes; sprites horneados a 1.5× de resolución con recorte por animación; resolución Ultra (nativa del teléfono) por defecto; suelos a resolución completa; tintes de élites/jefe/congelado por cuadro (menos memoria)
 - 🟡 **0.4.1 · Arreglo de animación:** al atacar mientras caminas, el héroe ya no se queda congelado en la pose de ataque; corriendo se ve el ciclo de correr y quieto la animación de ataque
 - 🟡 **0.4.0 · Las 6 maestrías + botón de cámara:** Soldado, Demoledor, Ocultista, Hoja de la Noche, Arcanista y Chamán, cada una con su héroe, su ataque y 5 habilidades con efectos de `FX.arc`; botón Cámara (Cerca, Normal, Lejos, Muy lejos), rueda del ratón y pellizco
 
