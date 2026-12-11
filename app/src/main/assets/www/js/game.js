@@ -264,6 +264,7 @@ function lanzar(k, v, ox, oy) {
   return false;
 }
 function animAtaque(tx, ty, dur) {
+  if (G.moving) return;   // corriendo se ve el ciclo de correr; la animación de ataque solo quieto
   const P = G.P, ad = man.chars[G.hero].anims.attack;
   P.dir = dirOf(tx - P.x, ty - P.y); P.anim = 'attack'; P.at = 0; P.arate = ad.frames / ad.fps / Math.min(dur, 0.8);
 }
@@ -558,9 +559,9 @@ function update(dt) {
     mx /= Math.max(l, 1); my /= Math.max(l, 1); l = Math.min(l, 1);
     // screen-space input -> world: screen y is squashed, so a screen move of dy is dy/SQ in world
     P.x += mx * s.spd * dt; P.y += my * s.spd * dt / SQ * SQ;
-    if (P.anim !== 'attack' || P.at * P.arate * man.chars[G.hero].anims.attack.fps >= man.chars[G.hero].anims.attack.frames) {
-      P.dir = dirOf(mx, my); if (P.anim !== 'run') { P.anim = 'run'; P.at = 0; P.arate = 1; } }
+    P.dir = dirOf(mx, my); if (P.anim !== 'run') { P.anim = 'run'; P.at = 0; P.arate = 1; }
   } else if (P.anim === 'run') { P.anim = 'idle'; P.at = 0; P.arate = 1; }
+  G.moving = !P.dash && l > 0.12;
   if (P.anim === 'attack' && P.at * P.arate * man.chars[G.hero].anims.attack.fps >= man.chars[G.hero].anims.attack.frames) { P.anim = l > 0.12 ? 'run' : 'idle'; P.at = 0; P.arate = 1; }
   P.at += dt; P.inv -= dt; P.hurt -= dt;
   ESCENARIO.chocar(P, P.r * 0.8);
